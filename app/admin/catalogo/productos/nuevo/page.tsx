@@ -64,13 +64,21 @@ function page() {
             let productClassificationId = null
             if(selectedClassification) productClassificationId = selectedClassification.id
 
+            let taxExempt = false
+            let taxRateData = Number(taxRate)
+            if(taxRateData===-1){
+                taxRateData=0
+                taxExempt = true
+            }
+
             const data = {
                 name: name.trim(),
                 equipment: equipment,
                 service: service,
                 price: Number(price),
                 productClassificationId,
-                taxRate: Number(taxRate)
+                taxRate: taxRateData,
+                taxExempt: taxExempt
             }
 
             await axios.post("/api/products",data)

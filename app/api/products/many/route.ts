@@ -1,12 +1,12 @@
-import { deleteManyProducts } from "@/controllers/productsController"
-import { NextRequest, NextResponse } from "next/server"
+import { tempUpdateManyProducts } from "@/controllers/productsController";
+import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req:NextRequest){
     try{
         const data = await req.json()
+        const categoryId = data.categoryId
 
-        const ids = data.selectedIds
-        await deleteManyProducts(ids)
+        await tempUpdateManyProducts(categoryId)
 
         return NextResponse.json({status:200})
     }catch(e:any){

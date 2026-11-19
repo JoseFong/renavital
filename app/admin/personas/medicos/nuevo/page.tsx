@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react"
 import codes from "@/lib/countryCodes.json"
 import toast from "react-hot-toast"
 import ConfirmCreateDoctor from "@/components/persons/medicos/ConfirmCreateDoctor"
+import { maxExchangeRate, minExchangeRate } from "@/lib/exchangeRates"
 
 function page() {
     const router = useRouter()
@@ -105,6 +106,13 @@ function page() {
             ...doctorInfo,
             [name]: value.toUpperCase()
         })
+    }
+
+    function changeDefaultExchangeRate(n:number){
+        const previous = Number(doctorInfo.defaultExchangeRate)
+        const newExchangeRate = previous + n
+
+        setDoctorInfo({...doctorInfo,defaultExchangeRate:newExchangeRate.toString()})
     }
 
     function toggleSpecialty(id: number) {
@@ -501,21 +509,21 @@ function page() {
                                     *
                                 </span>
                             </label>
-
-                            <input
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                name="defaultExchangeRate"
-                                value={doctorInfo.defaultExchangeRate}
-                                onChange={(e) =>
-                                    setDoctorInfo({
-                                        ...doctorInfo,
-                                        defaultExchangeRate: e.target.value
-                                    })
-                                }
-                                placeholder="Tipo de cambio"
-                            />
+                            <button
+                                onClick={()=>changeDefaultExchangeRate(1)}
+                                disabled={Number(doctorInfo.defaultExchangeRate) >= maxExchangeRate}
+                                className="p-1 rounded-md cursor-pointer border disabled:cursor-not-allowed"
+                            >
+                                +
+                            </button>
+                            {doctorInfo.defaultExchangeRate}
+                            <button
+                                onClick={()=>changeDefaultExchangeRate(-1)}
+                                disabled={Number(doctorInfo.defaultExchangeRate) <= minExchangeRate}
+                                className="p-1 rounded-md cursor-pointer border disabled:cursor-not-allowed"
+                            >
+                                -
+                            </button>
                         </div>
 
                     </div>

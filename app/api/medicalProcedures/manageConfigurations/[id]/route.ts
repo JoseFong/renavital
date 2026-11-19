@@ -29,8 +29,9 @@ export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>
 
         const data = await req.json()
         const configurationIds = data.configurationIds
+        const defaultConfigurationId = data.defaultConfigurationId
 
-        await assignConfigurationsToMedicalProcedure(idNum,configurationIds)
+        await assignConfigurationsToMedicalProcedure(idNum,configurationIds,defaultConfigurationId)
 
         return NextResponse.json({status:200})
     }catch(e:any){

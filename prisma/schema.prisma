@@ -24,7 +24,8 @@ model Product {
   active                  Boolean
   service                 Boolean
   productClassificationId Int?
-  taxRate                 Float 
+  taxRate                 Float
+  taxExempt               Boolean @default(false)
 
   productClassification ProductClassification? @relation(fields: [productClassificationId], references: [id])
   productCategories     ProductCategory[]
@@ -49,6 +50,7 @@ model Category {
   productCategories       ProductCategory[]
   configurationCategories ConfigurationCategories[]
   rules                   Rule[]
+  quoteItems              QuoteItems[]
 }
 
 model ProductCategory {
@@ -113,6 +115,8 @@ model Configuration {
   exchangeRates                  ExchangeRate[]
   medicalProcedureConfigurations MedicalProcedureConfiguration[]
   quotes                         Quote[]
+
+  medicalProcedures MedicalProcedure[]
 }
 
 model ConfigurationCategories {
@@ -186,8 +190,9 @@ model Patient {
   canQuote Boolean
   code     String
 
-  codeUsages CodeUsage[]
-  quotes     Quote[]
+  codeUsages   CodeUsage[]
+  quotes       Quote[]
+  personEvents PersonEvent[]
 }
 
 model Specialty {
@@ -232,6 +237,7 @@ model Doctor {
   codeUsages        CodeUsage[]
   user              User?
   quotes            Quote[]
+  personEvents      PersonEvent[]
 }
 
 model DoctorSpecialty {
@@ -291,13 +297,15 @@ model CodeUsage {
 ///////////////////////
 
 model MedicalProcedure {
-  id     Int     @id @default(autoincrement())
-  code   String
-  name   String
-  active Boolean
+  id                     Int     @id @default(autoincrement())
+  code                   String
+  name                   String
+  active                 Boolean
+  defaultConfigurationId Int?
 
   medicalProcedureConfigurations MedicalProcedureConfiguration[]
   medicalProcedureSpecialties    MedicalProcedureSpecialty[]
+  defaultConfiguration           Configuration?                  @relation(fields: [defaultConfigurationId], references: [id])
 }
 
 model MedicalProcedureConfiguration {
@@ -410,14 +418,54 @@ model Quote {
 }
 
 model QuoteItems {
-  id              Int     @id @default(autoincrement())
-  quoteId         Int
-  productId       Int?
-  categoryId      Int?
-  productName     String
-  productPrice    Decimal
-  productQuantity Int
+  id               Int     @id @default(autoincrement())
+  quoteId          Int
+  productId        Int?
+  categoryId       Int?
+  productName      String
+  productPrice     Decimal
+  productQuantity  Int
+  productTaxRate   Float
+  productTaxExempt Boolean
 
-  quote   Quote    @relation(fields: [quoteId], references: [id], onDelete: Cascade)
-  product Product? @relation(fields: [productId], references: [id])
+  category Category? @relation(fields: [categoryId], references: [id])
+  quote    Quote     @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  product  Product?  @relation(fields: [productId], references: [id])
+}
+
+///////////////////////////////
+///////AGENDAS Y CUARTOS///////
+///////////////////////////////
+
+model Room {
+  id     Int     @id @default(autoincrement())
+  name   String
+  active Boolean
+
+  events Event[]
+}
+
+model Event {
+  id             Int      @id @default(autoincrement())
+  name           String
+  startAt        String
+  endAt          String
+  status         String
+  eventType      String
+  roomId         Int?
+  quoteBaseFolio String?
+
+  room         Room?         @relation(fields: [roomId], references: [id])
+  personEvents PersonEvent[]
+}
+
+model PersonEvent {
+  id        Int  @id @default(autoincrement())
+  doctorId  Int?
+  patientId Int?
+  eventId   Int
+
+  event   Event    @relation(fields: [eventId], references: [id],onDelete: Cascade)
+  doctor  Doctor?  @relation(fields: [doctorId], references: [id],onDelete: Cascade)
+  patient Patient? @relation(fields: [patientId], references: [id],onDelete: Cascade)
 }

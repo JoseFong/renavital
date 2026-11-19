@@ -2,6 +2,7 @@
 import UpdateMedicalProcedure from "@/components/catalogue/MedicalProcedures/UpdateMedicalProcedure"
 import UpdateStatus from "@/components/catalogue/MedicalProcedures/UpdateStatus"
 import NavBarCatalogue from "@/components/catalogue/NavBarCatalogue"
+import { normalizeText } from "@/lib/normalizeText"
 import { MedicalProcedureInfo } from "@/lib/types"
 import axios from "axios"
 import { useRouter } from "next/navigation"
@@ -19,6 +20,8 @@ function page() {
   const [isUpdateOpen, setIsUpdateOpen] = useState(false)
   const [isStatusOpen, setIsStatusOpen] = useState(false)
 
+  const [search,setSearch] = useState("")
+
   async function fetchMedicalProcedures() {
     try {
       const response = await axios.get("/api/medicalProcedures")
@@ -34,12 +37,21 @@ function page() {
     loaded.current = true
   }, [])
 
+  let results = [...medicalProcedures]
+  if(search.trim()!==""){
+    let s = normalizeText(search)
+    results = results.filter((r)=>{
+      if(normalizeText(r.code).includes(s) || normalizeText(r.name).includes(s)) return r
+    })
+  }
+
   return (
     <>
       <NavBarCatalogue selected="procedimientos" />
       <div className="flex flex-col gap-1 p-5">
         <h1 className="font-bold text-lg">Procedimientos Médicos Específicos</h1>
         <button onClick={() => router.push("/admin/catalogo/procedimientos/nuevo")} className="underline cursor-pointer">Registrar procedimiento</button>
+        <input className="border" placeholder="Buscar procedimientos" value={search} onChange={(e)=>setSearch(e.target.value)}/>
         <table>
           <thead>
             <tr>
@@ -52,7 +64,7 @@ function page() {
             </tr>
           </thead>
           <tbody>
-            {medicalProcedures.sort((a,b)=>a.code.localeCompare(b.code)).map((mp) => (
+            {results.sort((a,b)=>a.code.localeCompare(b.code)).map((mp) => (
               <tr key={mp.id}>
                 <td className="border p-1">{mp.code}</td>
                 <td className="border p-1">{mp.name}</td>

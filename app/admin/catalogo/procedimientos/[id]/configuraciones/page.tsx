@@ -28,6 +28,7 @@ function page() {
     const [selectedStay, setSelectedStay] = useState("")
 
     const [selectedConfigurations, setSelectedConfigurations] = useState<number[]>([])
+    const [selectedDefaultConfiguration, setSelectedDefaultConfiguration] = useState("")
 
     async function fetchMedicalProcedure() {
         try {
@@ -46,12 +47,14 @@ function page() {
         fetchMedicalProcedure()
     }, [])
 
-    useEffect(()=>{
-        if(configurations && medicalProcedure){
-            let aux = configurations.filter((c)=>medicalProcedure.medicalProcedureConfigurations.some((mpc)=>mpc.configurationId===c.id)).map((c)=>c.id)
+    useEffect(() => {
+        if (configurations && medicalProcedure) {
+            let aux = configurations.filter((c) => medicalProcedure.medicalProcedureConfigurations.some((mpc) => mpc.configurationId === c.id)).map((c) => c.id)
             setSelectedConfigurations(aux)
+            if(medicalProcedure.defaultConfigurationId)
+                setSelectedDefaultConfiguration(medicalProcedure.defaultConfigurationId.toString())
         }
-    },[configurations,medicalProcedure])
+    }, [configurations, medicalProcedure])
 
     let configurationResults = [...configurations]
     if (selectedProcedure !== "") {
@@ -92,27 +95,42 @@ function page() {
         setSelectedConfigurations(aux)
     }
 
-    async function fetchPost(){
-        try{
-            toast.loading("Cargando...",{id:"1"})
+    async function fetchPost() {
+        try {
+            toast.loading("Cargando...", { id: "1" })
             setLoading(true)
-            
+
+            if(selectedDefaultConfiguration==="") throw new Error("Seleccione una configuración predeterminada para el procedimiento médico.")
+
             const data = {
-                configurationIds: selectedConfigurations
+                configurationIds: selectedConfigurations,
+                defaultConfigurationId: Number(selectedDefaultConfiguration)
             }
 
-            await axios.post("/api/medicalProcedures/manageConfigurations/"+id,data)
+            await axios.post("/api/medicalProcedures/manageConfigurations/" + id, data)
 
             setLoading(false)
-            toast.success("Procedimiento médico actualizado exitosamente.",{id:"1"})
+            toast.success("Procedimiento médico actualizado exitosamente.", { id: "1" })
             router.push("/admin/catalogo/procedimientos")
-        }catch(e:any){
+        } catch (e: any) {
             setLoading(false)
-            toast.error(e.response?.data?.message ??  e.message,{id:"1"})
+            toast.error(e.response?.data?.message ?? e.message, { id: "1" })
         }
     }
 
+    useEffect(()=>{
+        if(!selectedConfigurations.includes(Number(selectedDefaultConfiguration))){
+            clearDefaultConfiguration()
+        }
+    },[selectedConfigurations])
+
+    function clearDefaultConfiguration(){
+        setSelectedDefaultConfiguration("")
+    }
+
     if (!medicalProcedure) return null
+
+    
 
     return (
         <>
@@ -120,9 +138,19 @@ function page() {
             <div className="flex flex-col gap-1 p-5">
                 <h1 className="font-bold text-lg">Configuraciones del procedimiento '{medicalProcedure.name}'</h1>
 
-                <button onClick={()=>router.push("/admin/catalogo/procedimientos")} disabled={loading} className="underline cursor-pointer disabled:cursor-not-allowed">Regresar</button>
+                <button onClick={() => router.push("/admin/catalogo/procedimientos")} disabled={loading} className="underline cursor-pointer disabled:cursor-not-allowed">Regresar</button>
 
                 <button onClick={fetchPost} disabled={loading} className="underline cursor-pointer disabled:cursor-not-allowed">Guardar cambios</button>
+
+                <label className="font-bold">Configuración predeterminada</label>
+                <select className="border p-1" value={selectedDefaultConfiguration} onChange={(e)=>setSelectedDefaultConfiguration(e.target.value.toString())}>
+                    <option value={""}>Seleccionar configuración predeterminada</option>
+                    {configurations.filter((c)=>selectedConfigurations.includes(c.id)).map((c)=>(
+                        <option key={c.id} value={c.id}>
+                            {c.procedure.shortForm}{" · "}{c.anesthesia.shortForm}{" · "}{c.stay.shortForm}
+                        </option>
+                    ))}
+                </select>
 
                 <label className="font-bold">Agregar configuraciones</label>
 
@@ -158,21 +186,26 @@ function page() {
                     </div>
                 </div>
 
-                <div className="flex flex-col p-2 border">
-                    {configurationResults.length > 0 ?
-                        <button disabled={loading} onClick={selectAll} className="underline cursor-pointer disabled:cursor-pointer">
-                            {configurationResults.every((cr) => selectedConfigurations.includes(cr.id)) ? "Deseleccionar todas" : "Seleccionar todas"}
-                        </button>
-                        :
-                        <p>No se encontraron resultados</p>
-                    }
-                    {configurationResults.map((cr) => (
-                        <button disabled={loading} key={cr.id} onClick={() => toggleSelection(cr.id)} className="flex flex-row gap-1 hover:cursor-pointer disabled:cursor-not-allowed">
-                            <input type="checkbox" checked={selectedConfigurations.includes(cr.id)} readOnly />
-                            {cr.procedure.shortForm}{" · "}{cr.anesthesia.shortForm}{" · "}{cr.stay.shortForm}
-                        </button>
-                    ))}
+                <div className="flex flex-row gap-5">
+                    <div className="flex flex-col p-2 border grow">
+                        {configurationResults.length > 0 ?
+                            <button disabled={loading} onClick={selectAll} className="underline cursor-pointer disabled:cursor-pointer">
+                                {configurationResults.every((cr) => selectedConfigurations.includes(cr.id)) ? "Deseleccionar todas" : "Seleccionar todas"}
+                            </button>
+                            :
+                            <p>No se encontraron resultados</p>
+                        }
+                        {configurationResults.map((cr) => (
+                            <button disabled={loading} key={cr.id} onClick={() => toggleSelection(cr.id)} className="flex flex-row gap-1 hover:cursor-pointer disabled:cursor-not-allowed">
+                                <input type="checkbox" checked={selectedConfigurations.includes(cr.id)} readOnly />
+                                {cr.procedure.shortForm}{" · "}{cr.anesthesia.shortForm}{" · "}{cr.stay.shortForm}
+                            </button>
+                        ))}
+                    </div>
+
+
                 </div>
+
             </div>
         </>
     )

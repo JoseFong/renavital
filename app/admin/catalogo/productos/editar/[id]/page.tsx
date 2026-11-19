@@ -100,13 +100,21 @@ function page() {
             let productClassificationId = null
             if(selectedClassification) productClassificationId = selectedClassification.id
 
+            let taxRateData = Number(taxRate)
+            let taxExempt = false
+            if(taxRateData===-1){
+                taxExempt = true
+                taxRateData = 0
+            }
+
             const data = {
                 name: name.trim(),
                 equipment: equipment,
                 service: service,
                 price: Number(price),
                 productClassificationId,
-                taxRate: Number(taxRate)
+                taxRate: taxRateData,
+                taxExempt: taxExempt
             }
 
             await axios.patch("/api/products/"+product?.id,data)

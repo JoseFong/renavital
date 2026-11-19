@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 import toast from "react-hot-toast"
 
-function CreateMedicalProcedure({ open, setOpen, name, code, selectedConfigurations }: { open: any, setOpen: any, name: string, code: string, selectedConfigurations: number[] }) {
+function CreateMedicalProcedure({ open, setOpen, name, code, selectedConfigurations,defaultConfigurationId }: { open: any, setOpen: any, name: string, code: string, selectedConfigurations: number[],defaultConfigurationId:string }) {
     const router = useRouter()
 
     const [loading, setLoading] = useState(false)
@@ -20,7 +20,8 @@ function CreateMedicalProcedure({ open, setOpen, name, code, selectedConfigurati
             const data = {
                 code: code.trim(),
                 name: name.trim(),
-                configurationIds: selectedConfigurations
+                configurationIds: selectedConfigurations,
+                defaultConfigurationId: Number(defaultConfigurationId)
             }
 
             await axios.post("/api/medicalProcedures", data)

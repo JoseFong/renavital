@@ -101,7 +101,8 @@ export async function createProduct(data: any) {
             price: data.price,
             active: true,
             productClassificationId: data.productClassificationId,
-            taxRate: data.taxRate
+            taxRate: data.taxRate,
+            taxExempt: data.taxExempt
         }
     })
 }
@@ -159,7 +160,8 @@ export async function updateProduct(id: number, data: any) {
             price: data.price,
             service: data.service,
             productClassificationId: data.productClassificationId,
-            taxRate: data.taxRate
+            taxRate: data.taxRate,
+            taxExempt: data.taxExempt
         }
     })
 }
@@ -241,7 +243,8 @@ export async function tempUpdateManyProducts(categoryId:number){
             }
         },
         data: {
-            taxRate: 0.08
+            taxRate: 0,
+            taxExempt: true
         }
     })
 }

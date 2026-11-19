@@ -30,6 +30,8 @@ function page() {
 
     const [isConfirmOpen,setIsConfirmOpen] = useState(false)
 
+    const [selectedDefaultConfiguration,setSelectedDefaultConfiguration] = useState("")
+
     async function fetchInformation() {
         try {
             const response = await axios.get("/api/medicalProcedures/create")
@@ -93,6 +95,8 @@ function page() {
             return
         }
 
+        if(selectedDefaultConfiguration==="") throw new Error("Seleccione una configuración predeterminada para el procedimiento médico.")
+
         setIsConfirmOpen(true)
     }
 
@@ -107,6 +111,16 @@ function page() {
                 <input placeholder="Código" value={code} onChange={(e) => setcode(e.target.value.toUpperCase())} />
                 <label className="font-bold">Nombre<span className="text-red-500 font-bold">*</span></label>
                 <input placeholder="Nombre" value={name} onChange={(e) => setName(e.target.value.toUpperCase())} />
+
+                <label className="font-bold">Configuración predeterminada</label>
+                <select className="border p-1" value={selectedDefaultConfiguration} onChange={(e)=>setSelectedDefaultConfiguration(e.target.value.toString())}>
+                    <option value={""}>Seleccionar configuración predeterminada</option>
+                    {configurations.filter((c)=>selectedConfigurations.includes(c.id)).map((c)=>(
+                        <option key={c.id} value={c.id}>
+                            {c.procedure.shortForm}{" · "}{c.anesthesia.shortForm}{" · "}{c.stay.shortForm}
+                        </option>
+                    ))}
+                </select>
 
                 <label className="font-bold">Agregar configuraciones</label>
 
@@ -158,7 +172,7 @@ function page() {
                     ))}
                 </div>
             </div>
-            <CreateMedicalProcedure open={isConfirmOpen} setOpen={setIsConfirmOpen} name={name} code={code} selectedConfigurations={selectedConfigurations}/>
+            <CreateMedicalProcedure open={isConfirmOpen} setOpen={setIsConfirmOpen} name={name} code={code} selectedConfigurations={selectedConfigurations} defaultConfigurationId={selectedDefaultConfiguration}/>
         </>
     )
 }

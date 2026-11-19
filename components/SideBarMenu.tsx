@@ -10,7 +10,7 @@ import user from "@/assets/icons8-user-48.png"
 import money from "@/assets/icons8-dollar-bag-50.png"
 import home from "@/assets/icons8-home-50.png"
 import discount from "@/assets/icons8-discount-50.png"
-import cardiogram from "@/assets/icons8-file-cardiogram-48.png"
+import calendar from "@/assets/icons8-calendar-100.png"
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
@@ -75,6 +75,20 @@ const menu = [
             {
                 name: "Especialidades",
                 path: "/admin/personas/especialidades"
+            }
+        ]
+    },
+    {
+        name: "Agenda",
+        icon: calendar,
+        children: [
+            {
+                name: "Cuartos",
+                path: "/admin/agenda/cuartos"
+            },
+            {
+                name: "Calendario",
+                path: "/admin/agenda/calendario"
             }
         ]
     },

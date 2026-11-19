@@ -130,20 +130,7 @@ function page() {
             if(discountType==="FIXED" && Number(discount)<=0) throw new Error("Ingrese un valor de descuento válido.")
             if(discountType==="PERCENT" && (Number(discount)<=0 || Number(discount)>100)) throw new Error("Ingrese un porcentaje de descuento válido.")
             if(appliesTo!=="TOTAL" && appliesTo!=="SUBTOTAL") throw new Error("Seleccione una opción sobre la cual aplica este descuento.")
-            if(endDate==="") throw new Error("Ingrese una fecha límite válida.")
             if(!singleUse && (Number(maxUses)<=0 || Number(maxUses)%1!==0)) throw new Error("El número maximo de usos debe de ser un entero mayor a 0.")
-
-            const now = new Date()
-            const endDateDate = new Date(endDate)
-
-            if(now>endDateDate) throw new Error("La fecha de fin del código no puede ser menor a la fecha actual.")
-
-            if(startDate!==""){
-                
-                const startDateDate = new Date(startDate)
-
-                if(startDateDate>endDateDate) throw new Error("La fecha de inicio del código no puede ser mayor a la fecha final.")
-            }
             
             let appliesToTotal = true
             if(appliesTo==="SUBTOTAL") appliesToTotal=false
@@ -151,21 +138,36 @@ function page() {
             let maxUsesData = Number(maxUses)
             if(singleUse) maxUsesData = 1
 
-            let startDateData = now.getFullYear()+"-"+(now.getMonth()+1).toString().padStart(2,"0")+"-"+now.getDate().toString().padStart(2,"0")
-            if(startDate!==""){
-                startDateData = startDate
-            }
-
             let doctorIds:number[] = selectedDoctors.map((d)=>d.id)
             let patientIds:number[] = selectedPatients.map((p)=>p.id)
             
+            let endDateData = ""
+            let startDateData = ""
+
+            const now = new Date()
+
+            if(endDate===""){
+                endDateData = now.getFullYear()+"-12-31"
+            }else{
+                endDateData = endDate
+            }
+
+            if(startDate===""){
+                startDateData = now.getFullYear()+"-"+(now.getMonth()+1).toString().padStart(2,"0")+"-"+(now.getDate()).toString().padStart(2,"0")
+            }else{
+                startDateData = startDate
+            }
+
+            if(new Date(startDateData).getTime() > new Date(endDateData).getTime()){
+                throw new Error("La fecha de inicio no puede ser mayor a la fecha de fin.")
+            }
 
             const data = {
                 appliesToTotal: appliesToTotal,
                 code: code.trim(),
                 discount: Number(discount),
                 discountType: discountType.trim(),
-                endDate: endDate,
+                endDate: endDateData,
                 maxUses: Number(maxUsesData),
                 singleUse: singleUse,
                 startDate: startDateData,
@@ -237,7 +239,7 @@ function page() {
                         <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
                     </div>
                     <div className="flex flex-col gap-2">
-                        <label className="font-bold">Fecha final<span className="text-red-500 font-bold">*</span></label>
+                        <label className="font-bold">Fecha final</label>
                         <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
                     </div>
                 </div>

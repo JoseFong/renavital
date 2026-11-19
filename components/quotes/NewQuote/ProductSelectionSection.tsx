@@ -21,7 +21,15 @@ function ProductSelectionSection({
 
             configuration.configurationCategories.map((cc) => {
                 cc.category.productCategories.map((pc) => {
-                    aux.push({ productId: pc.productId, quantity: pc.quantity, categoryId: pc.categoryId, productName: pc.product.name, productPrice: Number(pc.product.price) })
+                    aux.push({
+                        productId: pc.productId,
+                        quantity: pc.quantity,
+                        categoryId: pc.categoryId,
+                        productName: pc.product.name,
+                        productPrice: Number(pc.product.price), 
+                        productTaxRate: pc.product.taxRate,
+                        productTaxExempt: pc.product.taxExempt
+                    })
                 })
             })
 

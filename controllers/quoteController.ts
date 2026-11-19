@@ -128,7 +128,9 @@ export async function createQuote(data: any) {
                 categoryId: si.categoryId,
                 productName: si.productName,
                 productPrice: si.productPrice,
-                productQuantity: si.quantity
+                productQuantity: si.quantity,
+                productTaxRate: si.productTaxRate,
+                productTaxExempt: si.productTaxExempt
             }))
         })
     })

@@ -18,12 +18,21 @@ export async function getAllMedicalProcedures() {
                 include: {
                     specialty: true
                 }
+            },
+            defaultConfiguration: {
+                include: {
+                    procedure: true,
+                    anesthesia: true,
+                    stay: true
+                }
             }
         }
     })
 }
 
 export async function createMedicalProcedure(data: any) {
+    console.log(data)
+
     let exists = await prisma.medicalProcedure.findFirst({
         where: {
             code: data.code
@@ -42,7 +51,8 @@ export async function createMedicalProcedure(data: any) {
         data: {
             code: data.code,
             name: data.name,
-            active: true
+            active: true,
+            defaultConfigurationId: data.defaultConfigurationId
         }
     })
 
@@ -142,12 +152,19 @@ export async function getMedicalProcedureById(id: number) {
                 include: {
                     specialty: true
                 }
+            },
+            defaultConfiguration: {
+                include: {
+                    procedure: true,
+                    anesthesia: true,
+                    stay: true
+                }
             }
         }
     })
 }
 
-export async function assignConfigurationsToMedicalProcedure(id: number, configurationIds: number[]) {
+export async function assignConfigurationsToMedicalProcedure(id: number, configurationIds: number[],defaultConfigurationId:number) {
     let exists = await prisma.medicalProcedure.findUnique({
         where: {
             id: id
@@ -167,6 +184,15 @@ export async function assignConfigurationsToMedicalProcedure(id: number, configu
                 medicalProcedureId: id,
                 configurationId: ci
             }))
+        })
+
+        await tx.medicalProcedure.update({
+            where: {
+                id: id
+            },
+            data: {
+                defaultConfigurationId: defaultConfigurationId
+            }
         })
     })
 }
@@ -244,6 +270,13 @@ export async function getMedicalProceduresFromManySpecialties(specialtyIds: numb
                             stay: true
                         }
                     }
+                }
+            },
+            defaultConfiguration: {
+                include: {
+                    procedure: true,
+                    anesthesia: true,
+                    stay: true
                 }
             }
         }

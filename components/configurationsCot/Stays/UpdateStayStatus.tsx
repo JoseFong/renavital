@@ -10,13 +10,16 @@ function UpdateStayStatus({ open, setOpen, stay, reload }: { open: any, setOpen:
 
     async function fetchUpdate() {
         try {
+            toast.loading("Cargando...")
             setLoading(true)
             await axios.put("/api/stays/"+stay.id)
             setLoading(false)
             reload()
+            toast.dismissAll()
             toast.success("Estado actualizado exitosamente.")
             setOpen(false)
         } catch (e: any) {
+            toast.dismissAll()
             setLoading(false)
             if (e.response && e.response.data && e.response.data.message) {
                 toast.error(e.response.data.message)
@@ -30,8 +33,8 @@ function UpdateStayStatus({ open, setOpen, stay, reload }: { open: any, setOpen:
         <Modal open={open} setOpen={setOpen}>
             <div className="flex flex-col gap-1">
                 <h1>Cambiar estado del tipo de estancia '{stay.name}'</h1>
-                <button disabled={loading} onClick={fetchUpdate} className="underline cursor-pointer">Aceptar</button>
-                <button disabled={loading} onClick={()=>setOpen(false)} className="underline cursor-pointer">Cancelar</button>
+                <button disabled={loading} onClick={fetchUpdate} className="underline cursor-pointer disabled:cursor-not-allowed">Aceptar</button>
+                <button disabled={loading} onClick={()=>setOpen(false)} className="underline cursor-pointer disabled:cursor-not-allowed">Cancelar</button>
             </div>
         </Modal>
     )

@@ -11,6 +11,7 @@ import ConfirmCreateDoctor from "@/components/persons/medicos/ConfirmCreateDocto
 import ConfirmUpdateDoctor from "@/components/persons/medicos/ConfirmUpdateDoctor"
 import DoctorExchangeRates from "@/components/persons/medicos/DoctorExchangeRates"
 import CreateExchangeRate from "@/components/persons/medicos/CreateExchangeRate"
+import { maxExchangeRate, minExchangeRate } from "@/lib/exchangeRates"
 
 function page() {
     const [loading, setLoading] = useState(false)
@@ -26,7 +27,7 @@ function page() {
 
     const [specialties, setSpecialties] = useState<SpecialtyInfo[]>([])
 
-    const [isCreateOpen,setIsCreateOpen] = useState(false)
+    const [isCreateOpen, setIsCreateOpen] = useState(false)
 
     const initialDoctor = {
         id: -1,
@@ -58,6 +59,13 @@ function page() {
 
         specialtyIds: [] as number[],
         exchangeRates: [] as ExchangeRateInfo[]
+    }
+
+    function changeDefaultExchangeRate(n:number){
+        const previous = Number(doctorInfo.defaultExchangeRate)
+        const newExchangeRate = previous + n
+
+        setDoctorInfo({...doctorInfo,defaultExchangeRate:newExchangeRate.toString()})
     }
 
     const [doctorInfo, setDoctorInfo] = useState<{
@@ -552,24 +560,25 @@ function page() {
                         <span className="font-extrabold text-red-500">
                             *
                         </span>
-                        <input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            name="defaultExchangeRate"
-                            value={doctorInfo.defaultExchangeRate}
-                            onChange={(e) =>
-                                setDoctorInfo({
-                                    ...doctorInfo,
-                                    defaultExchangeRate: e.target.value.toString()
-                                })
-                            }
-                            placeholder="Tipo de cambio"
-                        />
+                        <button
+                            onClick={() => changeDefaultExchangeRate(1)}
+                            disabled={Number(doctorInfo.defaultExchangeRate) >= maxExchangeRate}
+                            className="p-1 rounded-md cursor-pointer border disabled:cursor-not-allowed"
+                        >
+                            +
+                        </button>
+                        {doctorInfo.defaultExchangeRate}
+                        <button
+                            onClick={() => changeDefaultExchangeRate(-1)}
+                            disabled={Number(doctorInfo.defaultExchangeRate) <= minExchangeRate}
+                            className="p-1 rounded-md cursor-pointer border disabled:cursor-not-allowed"
+                        >
+                            -
+                        </button>
                     </div>
                     <label>Tipos de cambio especificos</label>
-                    <DoctorExchangeRates doctor={doctorInfo} exchangeRates={doctorInfo.exchangeRates} reload={fetchDoctor}/>
-                    <button onClick={()=>setIsCreateOpen(true)} className="underline cursor-pointer">Registrar tipo de cambio especifico</button>
+                    <DoctorExchangeRates doctor={doctorInfo} exchangeRates={doctorInfo.exchangeRates} reload={fetchDoctor} />
+                    <button onClick={() => setIsCreateOpen(true)} className="underline cursor-pointer">Registrar tipo de cambio especifico</button>
                 </div>
 
                 <div className="shadow-xl rounded-xl flex flex-col gap-2 p-5">
@@ -642,7 +651,7 @@ function page() {
                     doctorInfo={doctorInfo}
                 />
             )}
-            <CreateExchangeRate open={isCreateOpen} setOpen={setIsCreateOpen} doctor={doctorInfo} reload={fetchDoctor}/>
+            <CreateExchangeRate open={isCreateOpen} setOpen={setIsCreateOpen} doctor={doctorInfo} reload={fetchDoctor} />
         </>
     )
 }

@@ -1,6 +1,7 @@
 "use client"
 import { Anesthesia, Configuration, Procedure, Stay } from '@/app/generated/prisma/client'
 import Modal from '@/components/public/Modal'
+import { maxExchangeRate, minExchangeRate } from '@/lib/exchangeRates'
 import { ConfigurationInfo, DoctorInfo } from '@/lib/types'
 import axios from 'axios'
 import React, { useEffect, useRef, useState } from 'react'
@@ -66,6 +67,10 @@ function CreateExchangeRate({ open, setOpen, doctor, reload }: { open: any, setO
             setLoading(false)
             toast.error(e.response?.data?.message ?? e.message, { id: "1" })
         }
+    }
+
+    function changeDefaultExchangeRate(n:number){
+        setExchangeRate((Number(exchangeRate)+n).toString())
     }
 
     async function fetchUpdate() {
@@ -197,8 +202,27 @@ function CreateExchangeRate({ open, setOpen, doctor, reload }: { open: any, setO
                     :
                     <p><span className='font-bold'>Configuración: </span>No encontrada</p>
                 }
+
                 <label className='font-bold'>Tipo de cambio</label>
-                <input type="number" value={exchangeRate} onChange={(e) => setExchangeRate(e.target.value)} min={18} max={25} step={0.01} />
+                
+                <div className='flex flex-row gap-1'>
+                    <button
+                        disabled={Number(exchangeRate)>=maxExchangeRate}
+                        className='border p-1 rounded-md cursor-pointer disabled:cursor-not-allowed'
+                        onClick={()=>changeDefaultExchangeRate(1)}
+                    >
+                        +
+                    </button>
+                    {exchangeRate}
+                    <button
+                        disabled={Number(exchangeRate)<=minExchangeRate}
+                        className='border p-1 rounded-md cursor-pointer disabled:cursor-not-allowed'
+                        onClick={()=>changeDefaultExchangeRate(-1)}
+                    >
+                        -
+                    </button>
+                </div>
+
                 {repeated !== "-1" ?
                     <button onClick={fetchUpdate} disabled={loading} className='underline cursor-pointer disabled:cursor-not-allowed'>Editar</button> :
                     <button onClick={fetchCreate} disabled={loading} className='underline cursor-pointer disabled:cursor-not-allowed'>Aceptar</button>

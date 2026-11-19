@@ -19,6 +19,7 @@ export type ProductInfo = {
     active: boolean,
     productClassificationId: number,
     taxRate: number,
+    taxExempt: boolean
 
     productCategories: ProductCategoryInfo[]
     productClassification: ProductClassification
@@ -206,6 +207,9 @@ export type MedicalProcedureInfo = {
     name: string,
     active: boolean,
 
+    defaultConfigurationId: number,
+    defaultConfiguration: ConfigurationInfo,
+
     medicalProcedureSpecialties: MedicalProcedureSpecialtyInfo[]
     medicalProcedureConfigurations: MedicalProcedureConfigurationInfo[]
 }
@@ -271,7 +275,9 @@ export type ItemSelection = {
     quantity: number,
     categoryId: number,
     productName: string,
-    productPrice: number
+    productPrice: number,
+    productTaxRate: number,
+    productTaxExempt: boolean
 }
 
 export type QuoteInfo = {
@@ -311,4 +317,42 @@ export type QuoteInfo = {
 
     patient: Patient
     itemSelections: ItemSelection[]
+}
+
+//////////////////////////////
+//////AGENDA Y CUARTOS////////
+//////////////////////////////
+
+export type RoomInfo = {
+    id: number,
+    name: string,
+    active: boolean,
+
+    events: EventInfo[]
+}
+
+export type EventInfo = {
+    id: number,
+    name: string,
+    startAt: string,
+    endAt: string,
+    status: string,
+    eventType: string,
+    roomId: number|null,
+    quoteBaseFolio: string|null,
+
+
+    room: RoomInfo|null,
+    personEvents: PersonEventInfo[]
+}
+
+export type PersonEventInfo = {
+    id: number,
+    doctorId: number|null,
+    patientId: number|null,
+    eventId: number,
+
+    event: EventInfo,
+    doctor: DoctorInfo,
+    patient: Patient
 }

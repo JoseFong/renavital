@@ -30,8 +30,9 @@ function ProcedureSelectionSection({
     let availableAnesthesias: Anesthesia[] = []
     let availableStays: Stay[] = []
     let availableConfigurations: ConfigurationInfo[] = []
+    let smp
     if (selectedMedicalProcedure !== "") {
-        const smp = medicalProcedures.find((mp) => mp.id === Number(selectedMedicalProcedure))
+        smp = medicalProcedures.find((mp) => mp.id === Number(selectedMedicalProcedure))
         if (!smp) return
 
         availableConfigurations = smp.medicalProcedureConfigurations.map((mpc) => mpc.configuration)
@@ -51,12 +52,26 @@ function ProcedureSelectionSection({
         })
     }
 
-    //SI A MEDIO PROCESO SE CAMBIA EL TIPO DE PROCEDIMIENTO, SE REINICIARÁN LAS DEMAS SELECCIONES
-    //ESTO PARA EVITAR ERRORES O BUGS
     useEffect(() => {
-        setSelectedAnesthesia("")
-        setSelectedProcedure("")
-        setSelectedStay("")
+        if (selectedMedicalProcedure === "") {
+            setSelectedProcedure("")
+            setSelectedAnesthesia("")
+            setSelectedStay("")
+            return
+        }
+
+        const mp = medicalProcedures.find((m) => m.id === Number(selectedMedicalProcedure))
+        const def = mp?.defaultConfiguration
+
+        if (def) {
+            setSelectedProcedure(def.procedureId.toString())
+            setSelectedAnesthesia(def.anesthesiaId.toString())
+            setSelectedStay(def.stayId.toString())
+        } else {
+            setSelectedProcedure("")
+            setSelectedAnesthesia("")
+            setSelectedStay("")
+        }
     }, [selectedMedicalProcedure])
 
     //FUNCIONES PARA SELECCIONAR TIPO DE PROCEDIMIENTO, ANESTESIA Y ESTANCIA
@@ -90,17 +105,6 @@ function ProcedureSelectionSection({
 
         setIdentifiedConfiguration(undefined)
     }
-
-    //FUNCIONES PARA DESELECCIONAR EL SIGUIENTE PASO EN CASO DE HABER UN CAMBIO
-    //POR EJEMPLO SI YA HABIA SELECCIONADO LAPARO Y ANESTESIA GENERAL Y CAMBIO A CIRUGIA MAYOR
-    //SE VA A DESELECCIONAR ANESTESIA GENERAL
-    useEffect(() => {
-        setSelectedAnesthesia("")
-    }, [selectedProcedure])
-
-    useEffect(() => {
-        setSelectedStay("")
-    }, [selectedAnesthesia])
 
     //CUANDO SE SELECCIONA UN TIPO DE PROCEDIMIENTO SE FILTRARÁN LOS 
     //TIPOS DE ANESTESIA DEPENDIENDO DE LAS CONFIGURACIONES QUE LO PERMITAN
@@ -175,7 +179,7 @@ function ProcedureSelectionSection({
 
                     <label className="font-bold">Tipo de estancia</label>
                     {filteredStays.map((as) => (
-                        <button disabled={loading || (selectedAnesthesia === "")} onClick={() => selectStay(as.id)} className={`${Number(selectedStay) === as.id && "bg-green-300"} disabled:cursor-not-allowed cursor-pointer border p-1`} key={as.id}>{as.name}</button>
+                        <button disabled={loading || (selectedAnesthesia === "")} onClick={() => selectStay(as.id)} className={`${Number(selectedStay) === as.id && "bg-green-300"} disabled:cursor-not-allowed cursor-pointer border p-1`} key={as.id}>{as.shortForm}</button>
                     ))}
                 </Fragment>
             }
