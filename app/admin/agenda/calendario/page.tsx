@@ -153,17 +153,6 @@ function page() {
     return (diff - (8 * 60 * 60 * 1000)) / (1000 * 60 * 10)
   }
 
-  function isCellOccupied(pos: number) {
-    let occupied = false
-    eventPositions.forEach((e) => {
-      const start = e.start
-      const end = start + e.length
-      if (pos >= start && pos < end) occupied = true
-    })
-
-    return occupied
-  }
-
   function moveDate(change: number) {
     if (!date) return
     const newDate = new Date(date.getTime() + (24 * 60 * 60 * 1000) * change)
@@ -194,7 +183,9 @@ function page() {
 
 
         <div className="flex border">
+
           <table className="text-sm w-full">
+
             <thead>
               <tr>
                 <th className="border p-1 border-zinc-500 w-1/8">Hora</th>
@@ -203,6 +194,7 @@ function page() {
                 ))}
               </tr>
             </thead>
+            
             <tbody>
               {hours.map((h: number, hIndex) => (
                 <Fragment key={hIndex}>

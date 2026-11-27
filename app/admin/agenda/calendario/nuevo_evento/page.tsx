@@ -239,7 +239,7 @@ function page() {
             setLoading(false)
             toast.dismissAll()
             toast.success("Evento creado exitosamente.")
-            router.push("/admin/agenda/calendario")
+            //router.push("/admin/agenda/calendario")
         } catch (e: any) {
             setLoading(false)
             toast.dismissAll()
