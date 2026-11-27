@@ -1,4 +1,3 @@
-import { CodeUsage } from "@/app/generated/prisma/client";
 import prisma from "@/lib/prisma";
 
 export async function getAllCodes() {

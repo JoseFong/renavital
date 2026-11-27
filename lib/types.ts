@@ -52,7 +52,6 @@ export type ConfigurationInfo = {
     procedureId: number,
     anesthesiaId: number,
     stayId: number,
-    active: boolean,
     procedure: Procedure,
     anesthesia: Anesthesia,
     stay: Stay,
@@ -61,7 +60,6 @@ export type ConfigurationInfo = {
 
 export type ConfigurationCompleteInfo = {
     id: number,
-    active: boolean,
     anesthesiaId: number,
     anesthesia: Anesthesia,
     code: string,
@@ -74,7 +72,6 @@ export type ConfigurationCompleteInfo = {
 
 export type ConfigurationCategoryInfo = {
     id: number,
-    active: boolean,
     categoryId: number,
     category: CategoryInfo
 }
@@ -113,6 +110,7 @@ export type DoctorSpecialtyInfo = {
 export type SpecialtyInfo = {
     id: number,
     name: string,
+    active: boolean,
     doctorSpecialties: DoctorSpecialtyInfo[]
     medicalProcedureSpecialties: MedicalProcedureSpecialtyInfo[]
 }
@@ -146,6 +144,8 @@ export type DoctorInfo = {
     defaultExchangeRate: number,
 
     registeredAt: string,
+
+    active: boolean,
 
     doctorSpecialties: DoctorSpecialtyInfo[]
     exchangeRates: ExchangeRateInfo[]
@@ -338,18 +338,18 @@ export type EventInfo = {
     endAt: string,
     status: string,
     eventType: string,
-    roomId: number|null,
-    quoteBaseFolio: string|null,
+    roomId: number | null,
+    quoteBaseFolio: string | null,
 
 
-    room: RoomInfo|null,
+    room: RoomInfo | null,
     personEvents: PersonEventInfo[]
 }
 
 export type PersonEventInfo = {
     id: number,
-    doctorId: number|null,
-    patientId: number|null,
+    doctorId: number | null,
+    patientId: number | null,
     eventId: number,
 
     event: EventInfo,

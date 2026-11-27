@@ -121,27 +121,6 @@ export async function updateStayStatus(id: number) {
     })
 }
 
-/**
- * Controlador para eliminar un tipo de estancia
- * @param id id del tipo de estancia a eliminar
- */
-export async function deleteStay(id: number) {
-    //validar que el tipo de estancia exista
-    let exists = await prisma.stay.findFirst({
-        where: {
-            id: id
-        }
-    })
-    if (!exists) throw new Error("No se encontró el tipo de estancia.")
-
-    //eliminar el tipo de estancia
-    await prisma.stay.delete({
-        where: {
-            id: id
-        }
-    })
-}
-
 export async function getActiveStays() {
     return await prisma.stay.findMany({
         where: {

@@ -1,9 +1,7 @@
 "use client"
 import { Procedure } from "@/app/generated/prisma/client"
-import NavBarCatalogue from "@/components/catalogue/NavBarCatalogue"
 import NavBarConfig from "@/components/configurationsCot/NavBarConfig"
 import CreateProcedure from "@/components/configurationsCot/Procedure/CreateProcedure"
-import DeleteProcedure from "@/components/configurationsCot/Procedure/DeleteProcedure"
 import UpdateProcedure from "@/components/configurationsCot/Procedure/UpdateProcedure"
 import UpdateProcedureStatus from "@/components/configurationsCot/Procedure/UpdateProcedureStatus"
 import axios from "axios"
@@ -19,7 +17,6 @@ function page() {
 
   const [isCreateProcedureOpen,setIsCreateProcedureOpen] = useState(false)
   const [isUpdateProcedureOpen,setIsUpdateProcedureOpen] = useState(false)
-  const [isDeleteProcedureOpen,setIsDeleteProcedureOpen] = useState(false)
   const [isUpdateStatusOpen,setIsUpdateStatusOpen] = useState(false)
 
   async function fetchProcedures() {
@@ -77,7 +74,6 @@ function page() {
                   </td>
                   <td className="border-2 p-1">
                     <button onClick={()=>{setSelectedProcedure(p); setIsUpdateProcedureOpen(true)}} className="underline cursor-pointer">Editar</button>
-                    <button onClick={()=>{setSelectedProcedure(p); setIsDeleteProcedureOpen(true)}} className="underline cursor-pointer">Eliminar</button>
                   </td>
                 </tr>
               ))}
@@ -88,7 +84,6 @@ function page() {
       {selectedProcedure && <>
         <UpdateProcedureStatus open={isUpdateStatusOpen} setOpen={setIsUpdateStatusOpen} procedure={selectedProcedure} reload={fetchProcedures}/>
         <UpdateProcedure open={isUpdateProcedureOpen} setOpen={setIsUpdateProcedureOpen} procedure={selectedProcedure} reload={fetchProcedures}/>
-        <DeleteProcedure open={isDeleteProcedureOpen} setOpen={setIsDeleteProcedureOpen} procedure={selectedProcedure} reload={fetchProcedures}/>
       </>}
     </div>
   )

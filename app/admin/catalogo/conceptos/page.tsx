@@ -1,7 +1,6 @@
 "use client"
 import { Category } from "@/app/generated/prisma/client"
 import CreateCategoryModal from "@/components/catalogue/Category/CreateCategoryModal"
-import DeleteCategoryModal from "@/components/catalogue/Category/DeleteCategoryModal"
 import UpdateCategoryModal from "@/components/catalogue/Category/UpdateCategoryModal"
 import UpdateStatusCategory from "@/components/catalogue/Category/UpdateStatusCategory"
 import NavBarCatalogue from "@/components/catalogue/NavBarCatalogue"
@@ -19,9 +18,8 @@ function page() {
 
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
   const [isUpdateStatusOpen, setIsUpdateStatusOpen] = useState(false)
-  const [isUpdateModalOpen,setIsUpdateModalOpen] = useState(false)
+  const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false)
 
   async function fetchCategories() {
     try {
@@ -66,14 +64,13 @@ function page() {
                 <td className="border-2 p-1">{c.id}</td>
                 <td className="border-2 p-1">{c.name}</td>
                 <td className="border-2 p-1">
-                  <button onClick={()=>{setSelectedCategory(c); setIsUpdateModalOpen(true)}} className="underline cursor-pointer">Editar</button>
-                  <button onClick={() => { setSelectedCategory(c); setIsDeleteModalOpen(true) }} className="underline cursor-pointer">Eliminar</button>
+                  <button onClick={() => { setSelectedCategory(c); setIsUpdateModalOpen(true) }} className="underline cursor-pointer">Editar</button>
                 </td>
                 <td className="border-2 p-1">
-                  <div onClick={()=>{setSelectedCategory(c); setIsUpdateStatusOpen(true)}} className={`${c.active ? "bg-green-600 hover:bg-green-700" : "bg-red-500 hover:bg-red-600"} transition-all cursor-pointer text-white text-center p-1 rounded-sm`}>{c.active ? "Activo" : "Inactivo"}</div>
+                  <div onClick={() => { setSelectedCategory(c); setIsUpdateStatusOpen(true) }} className={`${c.active ? "bg-green-600 hover:bg-green-700" : "bg-red-500 hover:bg-red-600"} transition-all cursor-pointer text-white text-center p-1 rounded-sm`}>{c.active ? "Activo" : "Inactivo"}</div>
                 </td>
                 <td className="border-2 p-1">
-                  <button onClick={()=>{router.push("/admin/catalogo/conceptos/"+c.id+"/productos")}} className="underline cursor-pointer">Gestionar productos</button>
+                  <button onClick={() => { router.push("/admin/catalogo/conceptos/" + c.id + "/productos") }} className="underline cursor-pointer">Gestionar productos</button>
                 </td>
               </tr>
             ))}
@@ -83,9 +80,8 @@ function page() {
       <CreateCategoryModal open={isCreateModalOpen} setOpen={setIsCreateModalOpen} reload={fetchCategories} />
       {selectedCategory &&
         <>
-          <DeleteCategoryModal open={isDeleteModalOpen} setOpen={setIsDeleteModalOpen} category={selectedCategory} reload={fetchCategories} />
           <UpdateStatusCategory open={isUpdateStatusOpen} setOpen={setIsUpdateStatusOpen} category={selectedCategory} reload={fetchCategories} />
-          <UpdateCategoryModal open={isUpdateModalOpen} setOpen={setIsUpdateModalOpen} reload={fetchCategories} category={selectedCategory}/>
+          <UpdateCategoryModal open={isUpdateModalOpen} setOpen={setIsUpdateModalOpen} reload={fetchCategories} category={selectedCategory} />
         </>
       }
     </div>

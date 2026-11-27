@@ -1,22 +1,5 @@
-import { deleteAnestesia, updateAnesthesia, updateAnesthesiaStatus } from "@/controllers/anesthesiaController"
+import { updateAnesthesia, updateAnesthesiaStatus } from "@/controllers/anesthesiaController"
 import { NextRequest, NextResponse } from "next/server"
-
-/**
- * handler para eliminar un tipo de anestesia
- * @param param1 id del tipo de anestesia a eliminar
- * @returns respuesta del servidor
- */
-export async function DELETE(req:NextRequest,{params}:{params:Promise<{id:string}>}){
-    try{
-        const {id} = await params
-        const idNum = Number(id)
-        await deleteAnestesia(idNum)
-
-        return NextResponse.json({status:200})
-    }catch(e:any){
-        return NextResponse.json({message:e.message},{status:500})
-    }
-}
 
 /**
  * handler para actualizar informacion de un tipo de anestesia

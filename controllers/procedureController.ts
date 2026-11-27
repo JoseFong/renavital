@@ -100,23 +100,6 @@ export async function updateProcedure(id:number,data:any){
 }
 
 /**
- * Controlador para eliminar un tipo de procedimiento
- * @param id id del procedimiento a eliminar
- */
-export async function deleteProcedure(id:number){
-    //validar que el tipo de procedimiento existe
-    let exists = await prisma.procedure.findFirst({
-        where: {
-            id: id
-        }
-    })
-    if(!exists) throw new Error("No se encontró el tipo de procedimiento.")
-
-    //eliminar tipo de procedimiento
-    await prisma.procedure.delete({where:{id:id}})
-}
-
-/**
  * Controlador para actualizar el estado de un tipo de procedimiento
  * @param id id del tipo de procedimiento a actualizar su estado
  */

@@ -65,39 +65,6 @@ export async function createConfiguration(data: any) {
     })
 }
 
-export async function updateConfigurationStatus(id: number) {
-    let exists = await prisma.configuration.findFirst({
-        where: {
-            id: id
-        }
-    })
-    if (!exists) throw new Error("No se encontró la configuración.")
-
-    await prisma.configuration.update({
-        where: {
-            id: id
-        },
-        data: {
-            active: !exists.active
-        }
-    })
-}
-
-export async function deleteConfiguration(id: number) {
-    let exists = await prisma.configuration.findFirst({
-        where: {
-            id: id
-        }
-    })
-    if (!exists) throw new Error("No se encontró la configuración.")
-
-    await prisma.configuration.delete({
-        where: {
-            id: id
-        }
-    })
-}
-
 export async function getConfiguationFromId(id: number) {
     let exists = await prisma.configuration.findFirst({
         where: {

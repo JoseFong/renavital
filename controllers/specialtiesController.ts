@@ -46,23 +46,6 @@ export async function updateSpecialty(id: number, data: any) {
     })
 }
 
-export async function deleteSpecialty(id:number){
-    let exists
-
-    exists = await prisma.specialty.findFirst({
-        where: {
-            id: id
-        }
-    })
-    if (!exists) throw new Error("No se encontró la especialidad.")
-
-    await prisma.specialty.delete({
-        where: {
-            id: id
-        }
-    })
-}
-
 export async function getSpecialtyById(id:number){
     return await prisma.specialty.findFirst({
         where: {

@@ -1,10 +1,8 @@
 "use client"
 import { Anesthesia } from "@/app/generated/prisma/client"
 import CreateAnesthesia from "@/components/configurationsCot/Anesthesia/CreateAnesthesia"
-import DeleteAnesthesia from "@/components/configurationsCot/Anesthesia/DeleteAnesthesia"
 import UpdateAnesthesia from "@/components/configurationsCot/Anesthesia/UpdateAnesthesia"
 import UpdateAnesthesiaStatus from "@/components/configurationsCot/Anesthesia/UpdateAnesthesiaStatus"
-import NavBarCatalogue from "@/components/catalogue/NavBarCatalogue"
 import axios from "axios"
 import { useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
@@ -16,12 +14,11 @@ function page() {
   const [loading, setLoading] = useState(false)
   const [anesthesias, setAnesthesias] = useState<Anesthesia[]>([])
 
-  const [selectedAnesthesia,setSelectedAnesthesia] = useState<Anesthesia|null>(null)
+  const [selectedAnesthesia, setSelectedAnesthesia] = useState<Anesthesia | null>(null)
 
-  const [isUpdateAnesthesiaStatusOpen,setIsUpdateAnesthesiaStatusOpen] = useState(false)
-  const [isCreateAnesthesiaOpen,setIsCreateAnesthesiaOpen] = useState(false)
-  const [isDeleteAnesthesiaOpen,setIsDeleteAnesthesiaOpen] = useState(false)
-  const [isUpdateAnesthesiaOpen,setIsUpdateAnesthesiaOpen] = useState(false)
+  const [isUpdateAnesthesiaStatusOpen, setIsUpdateAnesthesiaStatusOpen] = useState(false)
+  const [isCreateAnesthesiaOpen, setIsCreateAnesthesiaOpen] = useState(false)
+  const [isUpdateAnesthesiaOpen, setIsUpdateAnesthesiaOpen] = useState(false)
 
   async function fetchAnesthesias() {
     try {
@@ -39,18 +36,18 @@ function page() {
     }
   }
 
-  useEffect(()=>{
-    if(loaded.current===false)
+  useEffect(() => {
+    if (loaded.current === false)
       fetchAnesthesias()
-    loaded.current=true
-  },[])
+    loaded.current = true
+  }, [])
 
   return (
     <div>
-      <NavBarConfig selected="anestesias"/>
+      <NavBarConfig selected="anestesias" />
       <div className="flex flex-col gap-1 p-5">
         <h1 className="font-bold">Anestesias</h1>
-        <button onClick={()=>setIsCreateAnesthesiaOpen(true)} className="underline cursor-pointer">Registrar</button>
+        <button onClick={() => setIsCreateAnesthesiaOpen(true)} className="underline cursor-pointer">Registrar</button>
         <table>
           <thead>
             <tr>
@@ -63,31 +60,29 @@ function page() {
             </tr>
           </thead>
           <tbody>
-            {anesthesias.map((a:Anesthesia)=>(
+            {anesthesias.map((a: Anesthesia) => (
               <tr key={a.id}>
                 <td className="border-2 p-1">{a.id}</td>
                 <td className="border-2 p-1">{a.code}</td>
                 <td className="border-2 p-1">{a.name}</td>
                 <td className="border-2 p-1">{a.shortForm}</td>
                 <td className="border-2 p-1">
-                  <button onClick={()=>{setSelectedAnesthesia(a); setIsUpdateAnesthesiaStatusOpen(true)}} className="underline cursor-pointer">
+                  <button onClick={() => { setSelectedAnesthesia(a); setIsUpdateAnesthesiaStatusOpen(true) }} className="underline cursor-pointer">
                     {a.active ? "Activo" : "Inactivo"}
                   </button>
                 </td>
                 <td className="border-2 p-1">
-                  <button onClick={()=>{setSelectedAnesthesia(a); setIsUpdateAnesthesiaOpen(true)}} className="underline cursor-pointer">Editar</button>
-                  <button onClick={()=>{setSelectedAnesthesia(a); setIsDeleteAnesthesiaOpen(true)}} className="underline cursor-pointer">Eliminar</button>
+                  <button onClick={() => { setSelectedAnesthesia(a); setIsUpdateAnesthesiaOpen(true) }} className="underline cursor-pointer">Editar</button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <CreateAnesthesia open={isCreateAnesthesiaOpen} setOpen={setIsCreateAnesthesiaOpen} reload={fetchAnesthesias}/>
+      <CreateAnesthesia open={isCreateAnesthesiaOpen} setOpen={setIsCreateAnesthesiaOpen} reload={fetchAnesthesias} />
       {selectedAnesthesia && <>
-        <UpdateAnesthesia open={isUpdateAnesthesiaOpen} an={selectedAnesthesia} setOpen={setIsUpdateAnesthesiaOpen} reload={fetchAnesthesias}/>
-        <DeleteAnesthesia open={isDeleteAnesthesiaOpen} setOpen={setIsDeleteAnesthesiaOpen} an={selectedAnesthesia} reload={fetchAnesthesias}/>
-        <UpdateAnesthesiaStatus open={isUpdateAnesthesiaStatusOpen} setOpen={setIsUpdateAnesthesiaStatusOpen} an={selectedAnesthesia} reload={fetchAnesthesias}/>
+        <UpdateAnesthesia open={isUpdateAnesthesiaOpen} an={selectedAnesthesia} setOpen={setIsUpdateAnesthesiaOpen} reload={fetchAnesthesias} />
+        <UpdateAnesthesiaStatus open={isUpdateAnesthesiaStatusOpen} setOpen={setIsUpdateAnesthesiaStatusOpen} an={selectedAnesthesia} reload={fetchAnesthesias} />
       </>}
     </div>
   )

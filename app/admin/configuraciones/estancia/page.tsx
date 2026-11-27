@@ -1,9 +1,7 @@
 "use client"
 import { Stay } from "@/app/generated/prisma/client"
-import NavBarCatalogue from "@/components/catalogue/NavBarCatalogue"
 import NavBarConfig from "@/components/configurationsCot/NavBarConfig"
 import CreateStay from "@/components/configurationsCot/Stays/CreateStay"
-import DeleteStay from "@/components/configurationsCot/Stays/DeleteStay"
 import UpdateStay from "@/components/configurationsCot/Stays/UpdateStay"
 import UpdateStayStatus from "@/components/configurationsCot/Stays/UpdateStayStatus"
 import axios from "axios"
@@ -20,8 +18,7 @@ function page() {
 
   const [isCreateStayOpen, setIsCreateStayOpen] = useState(false)
   const [isUpdateStayOpen, setIsUpdateStayOpen] = useState(false)
-  const [isDeleteStayOpen,setIsDeleteStayOpen] = useState(false)
-  const [isUpdateStayStatusOpen,setIsUpdateStayStatusOpen] = useState(false)
+  const [isUpdateStayStatusOpen, setIsUpdateStayStatusOpen] = useState(false)
 
   async function fetchStays() {
     try {
@@ -42,14 +39,14 @@ function page() {
   }
 
   useEffect(() => {
-    if(loaded.current===false)
+    if (loaded.current === false)
       fetchStays()
-    loaded.current=true
+    loaded.current = true
   }, [])
 
   return (
     <div>
-      <NavBarConfig selected="estancias"/>
+      <NavBarConfig selected="estancias" />
       <div className="p-5 flex flex-col gap-1">
         <h1 className="font-bold">Tipos de estancias</h1>
         <button onClick={() => setIsCreateStayOpen(true)} className="underline cursor-pointer">Registrar</button>
@@ -72,13 +69,12 @@ function page() {
                 <td className="border-2 p-1">{s.name}</td>
                 <td className="border-2 p-1">{s.shortForm}</td>
                 <td className="border-2 p-1">
-                  <button onClick={()=>{setSelectedStay(s); setIsUpdateStayStatusOpen(true)}} className="underline cursor-pointer">
+                  <button onClick={() => { setSelectedStay(s); setIsUpdateStayStatusOpen(true) }} className="underline cursor-pointer">
                     {s.active ? "Activo" : "Inactivo"}
                   </button>
                 </td>
                 <td className="border-2 p-1">
-                  <button onClick={()=>{setSelectedStay(s); setIsUpdateStayOpen(true)}} className="underline cursor-pointer">Editar</button>
-                  <button onClick={()=>{setSelectedStay(s); setIsDeleteStayOpen(true)}} className="underline cursor-pointer">Eliminar</button>
+                  <button onClick={() => { setSelectedStay(s); setIsUpdateStayOpen(true) }} className="underline cursor-pointer">Editar</button>
                 </td>
               </tr>
             ))}
@@ -87,9 +83,8 @@ function page() {
       </div>
       <CreateStay open={isCreateStayOpen} setOpen={setIsCreateStayOpen} reload={fetchStays} />
       {selectedStay && <>
-        <UpdateStay open={isUpdateStayOpen} setOpen={setIsUpdateStayOpen} stay={selectedStay} reload={fetchStays}/>
-        <DeleteStay open={isDeleteStayOpen} setOpen={setIsDeleteStayOpen} stay={selectedStay} reload={fetchStays}/>
-        <UpdateStayStatus open={isUpdateStayStatusOpen} setOpen={setIsUpdateStayStatusOpen} stay={selectedStay} reload={fetchStays}/>
+        <UpdateStay open={isUpdateStayOpen} setOpen={setIsUpdateStayOpen} stay={selectedStay} reload={fetchStays} />
+        <UpdateStayStatus open={isUpdateStayStatusOpen} setOpen={setIsUpdateStayStatusOpen} stay={selectedStay} reload={fetchStays} />
       </>}
     </div>
   )

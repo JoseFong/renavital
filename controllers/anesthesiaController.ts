@@ -49,18 +49,6 @@ export async function createAnesthesia(data:any){
 }
 
 /**
- * Controlador para eliminar un tipo de anestesia
- * @param id id del tipo de anestesia a eliminar
- */
-export async function deleteAnestesia(id:number){
-    await prisma.anesthesia.delete({
-        where: {
-            id: id
-        }
-    })
-}
-
-/**
  * Controlador para actualizar informacion de tipo de anestesia
  * @param id id del tipo de anestesia a actualizar
  * @param data informacion nueva para el tipo de anestesia

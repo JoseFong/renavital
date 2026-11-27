@@ -37,26 +37,6 @@ export async function createCategory(data: any) {
 }
 
 /**
- * Controlador para eliminar una categoria
- * @param id id de la categoria a eliminar
- */
-export async function deleteCategory(id: number) {
-    const exists = await prisma.category.findFirst({
-        where: {
-            id: id
-        }
-    })
-
-    if (!exists) throw new Error("Categoría no encontrada.")
-
-    await prisma.category.delete({
-        where: {
-            id: id
-        }
-    })
-}
-
-/**
  * Controlador para activar/desactivar categoría
  * @param id id de la categoria a activar/desactivar
  */

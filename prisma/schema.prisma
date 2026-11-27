@@ -100,12 +100,11 @@ model Stay {
 }
 
 model Configuration {
-  id           Int     @id @default(autoincrement())
+  id           Int    @id @default(autoincrement())
   code         String
   procedureId  Int
   anesthesiaId Int
   stayId       Int
-  active       Boolean
 
   procedure  Procedure  @relation(fields: [procedureId], references: [id], onDelete: Cascade)
   anesthesia Anesthesia @relation(fields: [anesthesiaId], references: [id], onDelete: Cascade)
@@ -120,10 +119,9 @@ model Configuration {
 }
 
 model ConfigurationCategories {
-  id              Int     @id @default(autoincrement())
+  id              Int @id @default(autoincrement())
   configurationId Int
   categoryId      Int
-  active          Boolean
 
   configuration Configuration @relation(fields: [configurationId], references: [id], onDelete: Cascade)
   category      Category      @relation(fields: [categoryId], references: [id], onDelete: Cascade)
@@ -196,8 +194,9 @@ model Patient {
 }
 
 model Specialty {
-  id   Int    @id @default(autoincrement())
-  name String
+  id     Int     @id @default(autoincrement())
+  name   String
+  active Boolean @default(true)
 
   doctorSpecialties           DoctorSpecialty[]
   medicalProcedureSpecialties MedicalProcedureSpecialty[]
@@ -231,6 +230,8 @@ model Doctor {
   defaultExchangeRate Float
 
   registeredAt String
+
+  active Boolean @default(true)
 
   doctorSpecialties DoctorSpecialty[]
   exchangeRates     ExchangeRate[]
@@ -446,7 +447,7 @@ model Room {
 }
 
 model Event {
-  id             Int      @id @default(autoincrement())
+  id             Int     @id @default(autoincrement())
   name           String
   startAt        String
   endAt          String
@@ -465,7 +466,7 @@ model PersonEvent {
   patientId Int?
   eventId   Int
 
-  event   Event    @relation(fields: [eventId], references: [id],onDelete: Cascade)
-  doctor  Doctor?  @relation(fields: [doctorId], references: [id],onDelete: Cascade)
-  patient Patient? @relation(fields: [patientId], references: [id],onDelete: Cascade)
+  event   Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  doctor  Doctor?  @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  patient Patient? @relation(fields: [patientId], references: [id], onDelete: Cascade)
 }
