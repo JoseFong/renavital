@@ -1,168 +1,446 @@
+import {
+    Cog, Syringe, Combine, Hospital, Activity, ListCheck, ScrollText, Package, List, Cross,
+    GraduationCap, Users, Stethoscope, PersonStandingIcon, PersonStanding, BadgePercent, CalendarDays,
+    HospitalIcon,
+    ScanHeart,
+    UserRoundCog,
+    UserPen,
+    UserLock
+} from "lucide-react"
+
 export const permissions = [
-    //tipos de procedimiento
+    //configuraciones para el cotizador
     {
-        entity: "Procedures",
-        name: "Tipo de Procedimiento",
-        actions: [
-            "Create",
-            "Read",
-            "Update",
-            "Activate"
-        ],
-        dependencies: [
+        category: "Configuraciones para el Cotizador",
+        icon: Cog,
+        entities: [
+            //tipos de procedimiento
             {
-                trigger: "Update",
-                target: "Read"
+                entity: "Procedures",
+                name: "Tipo de Procedimiento",
+                icon: Activity,
+                actions: [
+                    "Create",
+                    "Read",
+                    "Update",
+                    "Activate"
+                ],
+                dependencies: [
+                    {
+                        trigger: "Update",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "Activate",
+                        target: "Read"
+                    },
+                ]
             },
+            //tipos de anestesia
             {
-                trigger: "Activate",
-                target: "Read"
+                entity: "Anesthesias",
+                name: "Tipo de Anestesia",
+                icon: Syringe,
+                actions: [
+                    "Create",
+                    "Read",
+                    "Update",
+                    "Activate"
+                ],
+                dependencies: [
+                    {
+                        trigger: "Update",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "Activate",
+                        target: "Read"
+                    },
+                ]
+            },
+            //tipos de estancia
+            {
+                entity: "Stays",
+                name: "Tipos de Estancia",
+                icon: Hospital,
+                actions: [
+                    "Create",
+                    "Read",
+                    "Update",
+                    "Activate"
+                ],
+                dependencies: [
+                    {
+                        trigger: "Update",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "Activate",
+                        target: "Read"
+                    },
+                ]
+            },
+            //configuraciones / combinaciones
+            {
+                entity: "Configurations",
+                name: "Configuraciones / Combinaciones",
+                icon: Combine,
+                actions: [
+                    "Create",
+                    "Read",
+                    "ManageMedicalProcedures",
+                    "ManageCategories"
+                ],
+                dependencies: [
+                    {
+                        trigger: "ManageMedicalProcedures",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "ManageCategories",
+                        target: "Read"
+                    },
+                ]
+            },
+            //conceptos / categorias / pasos / etapas
+            {
+                entity: "Categories",
+                name: "Conceptos",
+                icon: ListCheck,
+                actions: [
+                    "Create",
+                    "Read",
+                    "Update",
+                    "Activate",
+                    "ManageProducts"
+                ],
+                dependencies: [
+                    {
+                        trigger: "Update",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "Activate",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "ManageProducts",
+                        target: "Read"
+                    }
+                ]
             },
         ]
     },
-    //tipos de anestesia
+
+    //catálogo de productos y servicios
     {
-        entity: "Anesthesias",
-        name: "Tipo de Anestesia",
-        actions: [
-            "Create",
-            "Read",
-            "Update",
-            "Activate"
-        ],
-        dependencies: [
+        category: "Catálogo de Productos y Servicios",
+        icon: ScrollText,
+        entities: [
+            //productos
             {
-                trigger: "Update",
-                target: "Read"
+                entity: "Products",
+                name: "Productos",
+                icon: Package,
+                actions: [
+                    "Create",
+                    "Read",
+                    "Update",
+                    "Activate"
+                ],
+                dependencies: [
+                    {
+                        trigger: "Update",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "Activate",
+                        target: "Read"
+                    }
+                ]
             },
+            //clasificaciones
             {
-                trigger: "Activate",
-                target: "Read"
+                entity: "Classifications",
+                name: "Clasificaciones de Productos",
+                icon: List,
+                actions: [
+                    "Create",
+                    "Read",
+                    "Update",
+                    "Delete",
+                    "ManageProducts"
+                ],
+                dependencies: [
+                    {
+                        trigger: "Update",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "Delete",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "ManageProducts",
+                        target: "Read"
+                    }
+                ]
             },
-        ]
-    },
-    //configuraciones / combinaciones
-    {
-        entity: "Configurations",
-        name: "Configuraciones / Combinaciones",
-        actions: [
-            "Create",
-            "Read",
-            "ManageMedicalProcedures",
-            "ManageCategories"
-        ],
-        dependencies: [
+
+            //procedimientos médicos
             {
-                trigger: "ManageMedicalProcedures",
-                target: "Read"
+                entity: "MedicalProcedures",
+                name: "Procedimientos Médicos",
+                icon: Cross,
+                actions: [
+                    "Create",
+                    "Read",
+                    "Update",
+                    "Activate",
+                    "ManageConfigurations",
+                    "ManageSpecialties"
+                ],
+                dependencies: [
+                    {
+                        trigger: "Update",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "Activate",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "ManageConfigurations",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "ManageSpecialties",
+                        target: "Read"
+                    }
+                ]
             },
+            //especialidades
             {
-                trigger: "ManageCategories",
-                target: "Read"
-            },
-        ]
-    },
-    //productos
-    {
-        entity: "Products",
-        name: "Productos",
-        actions: [
-            "Create",
-            "Read",
-            "Update",
-            "Activate"
-        ],
-        dependencies: [
-            {
-                trigger: "Update",
-                target: "Read"
-            },
-            {
-                trigger: "Activate",
-                target: "Read"
+                entity: "Specialties",
+                name: "Especialidades Médicas",
+                icon: GraduationCap,
+                actions: [
+                    "Create",
+                    "Read",
+                    "Update",
+                    "Activate",
+                    "ManageMedicalProcedures"
+                ],
+                dependencies: [
+                    {
+                        trigger: "Update",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "Activate",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "ManageMedicalProcedures",
+                        target: "Read"
+                    }
+                ]
             }
         ]
     },
-    //clasificaciones
+
+
+    //personas
     {
-        entity: "Classifications",
-        name: "Clasificaciones de Productos",
-        actions: [
-            "Create",
-            "Read",
-            "Update",
-            "Delete",
-            "ManageProducts"
-        ],
-        dependencies: [
+        category: "Personas",
+        icon: Users,
+        entities: [
+            //Pacientes
             {
-                trigger: "Update",
-                target: "Read"
+                entity: "Patients",
+                name: "Pacientes",
+                icon: PersonStanding,
+                actions: [
+                    "Create",
+                    "Read",
+                    "Update"
+                ],
+                dependencies: [
+                    {
+                        trigger: "Update",
+                        target: "Read"
+                    }
+                ]
             },
+            //medicos / doctores
             {
-                trigger: "Delete",
-                target: "Read"
+                entity: "Doctors",
+                name: "Médicos",
+                icon: Stethoscope,
+                actions: [
+                    "Create",
+                    "Read",
+                    "Update",
+                    "Activate"
+                ],
+                dependencies: [
+                    {
+                        trigger: "Update",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "Activate",
+                        target: "Read"
+                    }
+                ]
             },
-            {
-                trigger: "ManageProducts",
-                target: "Read"
-            }
         ]
     },
-    //conceptos / categorias / pasos / etapas
+
+    //codigos de descuento
     {
-        entity: "Categories",
-        name: "Conceptos",
-        actions: [
-            "Create",
-            "Read",
-            "Update",
-            "Activate",
-            "ManageProducts"
-        ],
-        dependencies: [
+        category: "Códigos de descuento",
+        icon: BadgePercent,
+        entities: [
+            //codigos de descuento
             {
-                trigger: "Update",
-                target: "Read"
+                entity: "Codes",
+                name: "Códigos de Descuento",
+                icon: BadgePercent,
+                actions: [
+                    "Create",
+                    "Read",
+                    "Update",
+                    "Activate",
+                    "ManagePersons"
+                ],
+                dependencies: [
+                    {
+                        trigger: "Update",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "Activate",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "ManagePersons",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "ManagePersons",
+                        target: "Update"
+                    },
+                ]
             },
-            {
-                trigger: "Activate",
-                target: "Read"
-            },
-            {
-                trigger: "ManageProducts",
-                target: "Read"
-            }
         ]
     },
-    //procedimientos médicos
+
+    //agenda
     {
-        entity: "MedicalProcedures",
-        name: "Procedimientos Médicos",
-        actions: [
-            "Create",
-            "Read",
-            "Update",
-            "Activate",
-            "ManageConfigurations",
-            "ManageSpecialties"
-        ],
-        dependencies: [
+        category: "Agenda",
+        icon: CalendarDays,
+        entities: [
+            //cuartos
             {
-                trigger: "Update",
-                target: "Read"
+                entity: "Rooms",
+                name: "Cuartos / Quirófanos",
+                icon: Hospital,
+                actions: [
+                    "Create",
+                    "Read",
+                    "Update",
+                    "Activate"
+                ],
+                dependencies: [
+                    {
+                        trigger: "Update",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "Activate",
+                        target: "Read"
+                    }
+                ]
             },
+            //eventos / cirugias
             {
-                trigger: "Activate",
-                target: "Read"
+                entity: "Events",
+                name: "Eventos",
+                icon: ScanHeart,
+                actions: [
+                    "Create",
+                    "Read",
+                    "Update",
+                    "Delete"
+                ],
+                dependencies: [
+                    {
+                        trigger: "Update",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "Delete",
+                        target: "Read"
+                    }
+                ]
             },
+        ]
+    },
+
+    //usuarios
+    {
+        category: "Usuarios",
+        icon: UserRoundCog,
+        entities: [
+            //usuarios
             {
-                trigger: "ManageConfigurations",
-                target: "Read"
+                entity: "Users",
+                name: "Usuarios",
+                icon: UserPen,
+                actions: [
+                    "Read",
+                    "Create",
+                    "Update",
+                    "Activate"
+                ],
+                dependencies: [
+                    {
+                        trigger: "Update",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "Activate",
+                        target: "Read"
+                    }
+                ]
             },
+            //roles de usuario
             {
-                trigger: "ManageSpecialties",
-                target: "Read"
+                entity: "UserRoles",
+                name: "Roles de Usuario",
+                icon: UserLock,
+                actions: [
+                    "Create",
+                    "Read",
+                    "Update",
+                    "Delete",
+                    "ManageUsers"
+                ],
+                dependencies: [
+                    {
+                        trigger: "Update",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "Delete",
+                        target: "Read"
+                    },
+                    {
+                        trigger: "ManageUsers",
+                        target: "Read"
+                    }
+                ]
             }
         ]
     }
@@ -214,7 +492,7 @@ export const actionDictionary = [
 
     {
         action: "ManageMedicalProcedures",
-        name: "Administrar Procedimientos Médicos."
+        name: "Administrar Procedimientos Médicos"
     },
     {
         action: "ManageCategories",
@@ -231,5 +509,13 @@ export const actionDictionary = [
     {
         action: "ManageSpecialties",
         name: "Administrar Especialidades"
+    },
+    {
+        action: "ManageUsers",
+        name: "Administrar Usuarios"
+    },
+    {
+        action: "ManagePersons",
+        name: "Administrar Personas"
     }
 ]

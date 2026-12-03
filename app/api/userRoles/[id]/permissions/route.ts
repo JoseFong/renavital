@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from "next/server"
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
         const session = await getUserSession()
-        if (!session || !session.role.permissions.includes("UserRole.Update")) throw new Error("No está autorizado.")
+        if (!session || !session.role.permissions.includes("UserRoles.Update")) throw new Error("No está autorizado.")
 
         const { id } = await params
         const idNum = Number(id)

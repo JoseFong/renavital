@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from "next/server"
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
         const session = await getUserSession()
-        if (!session || !session.role.permissions.includes("UserRole.Update")) throw new Error("No está autorizado.")
+        if (!session || !session.role.permissions.includes("UserRoles.Update")) throw new Error("No está autorizado.")
 
         const { id } = await params
         const idNum = Number(id)
@@ -23,7 +23,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
         const session = await getUserSession()
-        if(!session || !session.role.permissions.includes("UserRole.Read")) throw new Error("No está autorizado.")
+        if(!session || !session.role.permissions.includes("UserRoles.Read")) throw new Error("No está autorizado.")
 
         const { id } = await params
         const idNum = Number(id)
@@ -39,7 +39,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
         const session = await getUserSession()
-        if(!session || !session.role.permissions.includes("UserRole.Delete")) throw new Error("No está autorizado.")
+        if(!session || !session.role.permissions.includes("UserRoles.Delete")) throw new Error("No está autorizado.")
 
         const { id } = await params
         const idNum = Number(id)

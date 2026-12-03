@@ -1,100 +1,262 @@
 "use client"
-import UserNavBar from "@/components/users/UserNavBar"
-import { useState } from "react"
-import permissions from "@/lib/permissions.json"
-import { normalizeText } from "@/lib/normalizeText"
-import toast from "react-hot-toast"
-import { useRouter } from "next/navigation"
-import axios from "axios"
+import UserNavBar from '@/components/users/UserNavBar'
+import { ArrowLeft, ChevronRight, LucideIcon } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import React, { ReactNode, useState } from 'react'
+import { permissions } from '@/lib/permissions'
+import { actionDictionary } from '@/lib/permissions'
+import toast from 'react-hot-toast'
+import axios from 'axios'
 
 function page() {
-    const [loading,setLoading] = useState(false)
-
     const router = useRouter()
 
+    const [loading, setLoading] = useState(false)
+
+    const [selectedPermissions, setSelectedPermissions] = useState<string[]>([])
+
+    const [showingCategories,setShowingCategories] = useState<string[]>([])
+
     const [name,setName] = useState("")
-    const [selectedPermissions,setSelectedPermissions] = useState<string[]>([])
 
-    const [search,setSearch] = useState("")
+    function getActionName(action: string) {
+        const found = actionDictionary.find((ad) => ad.action === action)
+        if (found) return found.name
+        return "ERROR"
+    }
 
-    function toggleSelect(p:string){
+    function togglePermission(entity: string, action: string, category: string) {
+        const permissionToManage = entity + "." + action
+
         let aux = [...selectedPermissions]
-        if(aux.includes(p)){
-            aux = aux.filter((a)=>a!==p)
-        }else{
-            aux.push(p)
+
+        if (aux.includes(permissionToManage)) {
+            aux = aux.filter((a) => a !== permissionToManage)
+        } else {
+            aux.push(permissionToManage)
         }
+
         setSelectedPermissions(aux)
     }
 
-    let permissionResults = [...permissions]
-    if(search.trim()!==""){
-        let s = normalizeText(search)
-        permissionResults = permissionResults.filter((pr)=>normalizeText(pr).includes(s))
+    function isLocked(category: string, entity: string, action: string) {
+        const cat = permissions.find((c) => c.category === category)
+        if (!cat) return false
+
+        const ent = cat.entities.find((e) => e.entity === entity)
+        if (!ent) return false
+
+        const dependencies = ent.dependencies
+
+        const appliedDependencies = dependencies.filter((d) => d.target === action)
+        if (!appliedDependencies || appliedDependencies.length === 0) return false
+
+        let applies = false
+        appliedDependencies.forEach((ad) => {
+            const completePermission = entity + "." + ad.trigger
+
+            if (selectedPermissions.includes(completePermission)) {
+                applies = true
+                return
+            }
+        })
+
+        return applies
     }
 
-    function selectAll(){
-        if(permissionResults.every((pr)=>selectedPermissions.includes(pr))){
-            setSelectedPermissions([])
+    function getToAdd() {
+        let permissionsToAdd: string[] = []
+        permissions.forEach((c) => {
+            c.entities.forEach((e) => {
+                const dependencies = e.dependencies
+
+                dependencies.forEach((d) => {
+                    if (selectedPermissions.includes(e.entity + "." + d.trigger)) {
+                        if (!permissionsToAdd.includes(e.entity + "." + d.target))
+                            permissionsToAdd.push(e.entity + "." + d.target)
+                    }
+                })
+            })
+        })
+
+        return permissionsToAdd
+    }
+
+    function getFinalList() {
+        const toAdd = getToAdd()
+
+        let aux = [...selectedPermissions]
+
+        toAdd.forEach((ta) => {
+            if (!aux.includes(ta)) aux.push(ta)
+        })
+
+        return aux.sort((a, b) => a.localeCompare(b))
+    }
+
+    function getActionCount(category: string, entity: string) {
+        const pem = getFinalList()
+
+        const cat = permissions.find((c) => c.category === category)
+        if (!cat) return
+
+        const ent = cat.entities.find((e) => e.entity === entity)
+        if (!ent) return
+
+        const filtered = ent.actions.filter((a) => pem.includes(ent.entity + "." + a))
+
+        return filtered.length
+    }
+
+    function getCategoryCount(category: string) {
+        const perms = [...selectedPermissions]
+
+        const cat = permissions.find((c) => c.category === category)
+        if (!cat) return
+
+        let count = 0
+        cat.entities.map((e) => {
+            if (perms.some((p) => p.includes(e.entity + "."))) {
+                count = count + 1
+                return
+            }
+        })
+
+        return count
+    }
+
+    function toggleShowCategory(cat:string){
+        let aux = [...showingCategories]
+
+        if(aux.includes(cat)){
+            aux = aux.filter((a)=>a!==cat)
         }else{
-            setSelectedPermissions(permissionResults)
+            aux.push(cat)
         }
+
+        setShowingCategories(aux)
     }
 
-    async function fetchPost(){
+    function handleBlur(){
+        setName(name.toUpperCase().trim())
+    }
+
+    async function fetchCreate(){
         try{
-            toast.loading("Cargando...",{id:"1"})
             setLoading(true)
+            toast.loading("Creando...")
 
             if(name.trim()==="") throw new Error("Ingrese un nombre para el rol de usuario.")
-            if(selectedPermissions.length===0) throw new Error("Seleccione por lo menos 1 permiso.")
+
+            const permissions = getFinalList()
+            if(permissions.length===0) throw new Error("Seleccione al menos un permiso para el rol de usuario.")
 
             const data = {
-                name: name.trim(),
-                permissions: selectedPermissions
+                name,
+                permissions 
             }
 
             await axios.post("/api/userRoles",data)
 
             setLoading(false)
-            toast.success("Rol de usuario creado exitosamente",{id:"1"})
+            toast.dismissAll()
+            toast.success("Rol de usuario creado exitosamente.")
             router.push("/admin/usuarios/roles")
         }catch(e:any){
             setLoading(false)
-            toast.error(e.response?.data?.message ?? e.message,{id:"1"})
+            toast.dismissAll()
+            toast.error(e.response?.data?.message ?? e.message)
         }
     }
 
     return (
         <>
-            <UserNavBar selected="roles" />
-            <div className="flex flex-col gap-1 p-5">
-                <h1 className="font-bold text-lg">Nuevo rol de usuario</h1>
-
-                <button disabled={loading} onClick={()=>router.push("/admin/usuarios/roles")} className="underline cursor-pointer disabled:cursor-not-allowed">Regresar</button>
-
-                <button disabled={loading} onClick={fetchPost} className="underline cursor-pointer disabled:cursor-not-allowed">Crear</button>
-
-                <label className="font-bold">Nombre del rol</label>
-                <input placeholder="Nombre" value={name} onChange={(e)=>setName(e.target.value.toUpperCase())}/>
-                
-
-                <label className="font-bold">Permisos</label>
-                <label>({selectedPermissions.length}) {selectedPermissions.length===1 ? "permiso seleccionado." : "permisos seleccionados."}</label>
-                
-                <input placeholder="Buscar permisos" className="border p-1" value={search} onChange={(e)=>setSearch(e.target.value)}/>
-                
-                <button disabled={loading} onClick={selectAll} className="underline cursor-pointer disabled:cursor-not-allowed">
-                    {permissionResults.every((pr)=>selectedPermissions.includes(pr)) ? "Deseleccionar todos" : "Seleccionar todos"}
-                </button>
-                
-                {permissionResults.map((p)=>(
-                    <button key={p} onClick={()=>toggleSelect(p)} disabled={loading} className="cursor-pointer flex flex-row gap-1 disabled:cursor-not-allowed">
-                        <input type="checkbox" className="cursor-pointer" readOnly checked={selectedPermissions.includes(p)}/>
-                        {p}
+            <UserNavBar selected='roles' />
+            <div className='flex flex-col gap-1 p-5'>
+                <div className='flex flex-row gap-2'>
+                    <button disabled={loading} onClick={() => router.push("/admin/usuarios/roles")} className='opacity-60 hover:opacity-100 disabled:cursor-not-allowed cursor-pointer'>
+                        <ArrowLeft />
                     </button>
-                ))}
+                    <h1 className='font-bold text-xl'>Crear nuevo rol de usuario</h1>
+                </div>
 
+                <label className='font-bold mt-2'>Nombre</label>
+                <input value={name} onChange={(e)=>setName(e.target.value)} onBlur={handleBlur} className='border p-1 rounded-md' placeholder='Nombre'/>
+
+                <div className='border p-4 rounded-md border-zinc-300 flex flex-col gap-1 mt-4'>
+                    
+                    {permissions.map((cat, index) => {
+                        const Icon = cat.icon
+
+                        return (
+                            <div key={cat.category} className={`flex flex-col gap-5 w-full ${index !== permissions.length - 1 && "border-b border-zinc-300"} ${index !== 0 && "pt-3"} `}>
+
+                                <button onClick={()=>toggleShowCategory(cat.category)} className={`flex flex-col gap-3 cursor-pointer w-full`}>
+                                    <div className='flex flex-row justify-between'>
+                                        <div className='flex flex-row gap-2 items-center'>
+                                            <Icon />
+                                            <p className='font-bold text-lg'>{cat.category}</p>
+                                            <ChevronRight className={`transition-all duration-300 ${showingCategories.includes(cat.category) && "rotate-90"}`}/>
+                                        </div>
+                                        <p>{getCategoryCount(cat.category)} de {cat.entities.length} entidades</p>
+                                    </div>
+                                </button>
+
+                                <div 
+                                    className={`
+                                        flex flex-col gap-4 overflow-hidden transition-all duration-300
+                                        ${showingCategories.includes(cat.category) ? "pointer-events-auto max-h-[1000px] mb-3" : "max-h-0 pointer-events-none"}
+                                    `}
+                                >
+                                    {cat.entities.map((ent) => {
+                                        const EntityIcon = ent.icon
+
+                                        return (
+                                            <div key={ent.entity} className='flex flex-col gap-2 ml-5'>
+
+                                                <div className='flex flex-row justify-between cursor-pointer'>
+                                                    <div className='flex flex-row gap-2 justify-center items-center'>
+                                                        <EntityIcon />
+                                                        <p>{ent.name}</p>
+                                                    </div>
+                                                    <p className={`py-px px-2 rounded-md text-sm ${Number(getActionCount(cat.category,ent.entity)) > 0 ? "bg-green-500 text-white" : "bg-zinc-200"}`}>
+                                                        {getActionCount(cat.category, ent.entity)}/{ent.actions.length}
+                                                    </p>
+                                                </div>
+
+                                                <div className='flex flex-row gap-2'>
+                                                    {ent.actions.map((act, index) => (
+                                                        <button
+                                                            onClick={() => togglePermission(ent.entity, act, cat.category)}
+                                                            disabled={loading || isLocked(cat.category, ent.entity, act)}
+                                                            className={`
+                                                                    text-sm disabled:cursor-not-allowed cursor-pointer py-1 px-2 rounded-md transition-all 
+                                                                    ${isLocked(cat.category, ent.entity, act) ?
+                                                                    "bg-green-500 text-white opacity-60 cursor-not-allowed" :
+                                                                    selectedPermissions.includes(ent.entity + "." + act) ?
+                                                                        "bg-green-500 text-white hover:bg-green-600" :
+                                                                        "bg-zinc-200 hover:bg-zinc-100"
+                                                                }
+                                                                `}
+                                                            key={index}
+                                                        >
+                                                            {getActionName(act)}
+                                                        </button>
+                                                    ))}
+                                                </div>
+
+                                            </div>
+
+                                        )
+                                    })}
+                                </div>
+                            </div>
+                        )
+                    })}
+
+                </div>
+
+                <button onClick={fetchCreate} className='hover:underline cursor-pointer'>Aceptar</button>
             </div>
         </>
     )

@@ -4,7 +4,10 @@ import { redirect } from "next/navigation"
 
 async function page() {
     const session = await getUserSession()
-    if(!session || !session.role.permissions.includes("UserRole.Read")) redirect("/login?next=/admin/usuarios/roles")
+    
+    console.log(session)
+
+    if(!session || !session.role.permissions.includes("UserRoles.Read")) redirect("/login?next=/admin/usuarios/roles")
 
     return (
         <UserRolePage />

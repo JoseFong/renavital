@@ -1,3 +1,4 @@
+import { getNowFongFormat } from "@/lib/formatDate";
 import prisma from "@/lib/prisma";
 
 export async function getAllUserRoles() {
@@ -19,7 +20,8 @@ export async function createUserRole(data: any) {
     await prisma.userRole.create({
         data: {
             name: data.name,
-            permissions: data.permissions
+            permissions: data.permissions,
+            createdAt: getNowFongFormat()
         }
     })
 }
