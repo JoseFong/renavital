@@ -15,10 +15,11 @@ export async function POST(req:NextRequest){
     try{    
         const data = await req.json()
 
-        await createMedicalProcedure(data)
+        const medicalProcedure = await createMedicalProcedure(data)
 
-        return NextResponse.json({status:200})
+        return NextResponse.json(medicalProcedure)
     }catch(e:any){
+        console.log(e.message)
         return NextResponse.json({message:e.message},{status:500})
     }
 }

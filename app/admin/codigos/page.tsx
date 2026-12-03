@@ -2,9 +2,10 @@
 import { Code } from "@/app/generated/prisma/client"
 import CodesNavBar from "@/components/codes/CodesNavBar"
 import UpdateCodeStatus from "@/components/codes/UpdateCodeStatus"
+import UndoCreate from "@/components/public/UndoCreate"
 import { formatDate } from "@/lib/formatDate"
 import axios from "axios"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
 
@@ -13,10 +14,18 @@ function page() {
 
     const router = useRouter()
 
+    const [loading,setLoading] = useState(false)
+
+    const searchParams = useSearchParams()
+    const success = searchParams.get("success")
+    const created = searchParams.get("created")
+
     const [codes,setCodes] = useState<Code[]>([])
 
     const [selectedCode,setSelectedCode] = useState<Code>()
     const [isUpdateStatusOpen,setIsUpdateStatusOpen] = useState(false)
+
+    const [isConfirmationOpen,setIsConfirmationOpen] = useState(false)
 
     async function fetchCodes(){
         try{
@@ -30,8 +39,29 @@ function page() {
     useEffect(()=>{
         if(loaded.current) return
         fetchCodes()
+        if(success==="true" && created){
+            setIsConfirmationOpen(true)
+        }
         loaded.current = true
     },[])
+
+    async function fetchDeleteCode(){
+        try{
+            setLoading(true)
+            toast.loading("Eliminando")
+
+            await axios.delete("/api/codes/"+created)
+
+            setLoading(false)
+            fetchCodes()
+            toast.dismissAll()
+            toast.success("Código de descuento eliminado exitosamente.")
+        }catch(e:any){
+            setLoading(false)
+            toast.dismissAll()
+            toast.error(e.response?.data?.message ?? e.message)
+        }
+    }
 
     return (
         <>
@@ -82,6 +112,7 @@ function page() {
                     </tbody>
                 </table>
             </div>
+            <UndoCreate title={"Código de descuento creado exitosamente."} action={fetchDeleteCode} open={isConfirmationOpen} setOpen={setIsConfirmationOpen}/>
             {selectedCode &&
                 <UpdateCodeStatus open={isUpdateStatusOpen} setOpen={setIsUpdateStatusOpen} code={selectedCode} reload={fetchCodes}/>
             }

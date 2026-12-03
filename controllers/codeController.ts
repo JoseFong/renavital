@@ -1,3 +1,5 @@
+import { canBeDeleted } from "@/lib/canBeDeleted";
+import { getNowFongFormat } from "@/lib/formatDate";
 import prisma from "@/lib/prisma";
 
 export async function getAllCodes() {
@@ -23,7 +25,8 @@ export async function createCode(data: any) {
             maxUses: data.maxUses,
             singleUse: data.singleUse,
             startDate: data.startDate,
-            valid: true
+            valid: true,
+            createdAt: getNowFongFormat()
         }
     })
 
@@ -50,6 +53,8 @@ export async function createCode(data: any) {
     }
 
     await checkCodes()
+
+    return createdCode
 }
 
 async function checkCodes() {
@@ -278,4 +283,21 @@ export async function validateCode(code:string,type:string,personId:number){
     if(!codeUsage.valid) throw new Error("Código no válido.")
 
     return discountCode
+}
+
+export async function deleteCode(id:number){
+    const code = await prisma.code.findFirst({
+        where: {
+            id: id
+        }
+    })
+    if(!code) throw new Error("No se encontró el código de descuento.")
+
+    if(!canBeDeleted(code.createdAt)) throw new Error("No se puede eliminar la entidad.")
+
+    await prisma.code.delete({
+        where: {
+            id: id
+        }
+    })
 }

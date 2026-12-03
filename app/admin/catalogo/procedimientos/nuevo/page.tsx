@@ -1,6 +1,5 @@
 "use client"
 import { Anesthesia, Procedure, Stay } from "@/app/generated/prisma/client"
-import CreateMedicalProcedure from "@/components/catalogue/MedicalProcedures/CreateMedicalProcedure"
 import NavBarCatalogue from "@/components/catalogue/NavBarCatalogue"
 import { ConfigurationInfo } from "@/lib/types"
 import axios from "axios"
@@ -28,9 +27,7 @@ function page() {
     const [selectedAnesthesia, setSelectedAnesthesia] = useState("")
     const [selectedStay, setSelectedStay] = useState("")
 
-    const [isConfirmOpen,setIsConfirmOpen] = useState(false)
-
-    const [selectedDefaultConfiguration,setSelectedDefaultConfiguration] = useState("")
+    const [selectedDefaultConfiguration, setSelectedDefaultConfiguration] = useState("")
 
     async function fetchInformation() {
         try {
@@ -89,15 +86,29 @@ function page() {
         setSelectedConfigurations(aux)
     }
 
-    function fetchCreate(){
-        if(code.trim()==="" || name.trim()===""){
-            toast.error("Complete todos los campos obligatorios.")
-            return
+    async function fetchCreate() {
+        try {
+            setLoading(true)
+            toast.loading("Cargando...", { id: "1" })
+
+            if (code.trim() === "" || name.trim() === "") throw new Error("Complete todos los datos obligatorios.")
+
+            const data = {
+                code: code.trim(),
+                name: name.trim(),
+                configurationIds: selectedConfigurations,
+                defaultConfigurationId: Number(selectedDefaultConfiguration)
+            }
+
+            const response = await axios.post("/api/medicalProcedures", data)
+
+            setLoading(false)
+            toast.dismissAll()
+            router.push("/admin/catalogo/procedimientos?success=true&created="+response.data.id)
+        } catch (e: any) {
+            setLoading(false)
+            toast.error(e.response?.data?.message ?? e.message, { id: "1" })
         }
-
-        if(selectedDefaultConfiguration==="") throw new Error("Seleccione una configuración predeterminada para el procedimiento médico.")
-
-        setIsConfirmOpen(true)
     }
 
     return (
@@ -113,9 +124,9 @@ function page() {
                 <input placeholder="Nombre" value={name} onChange={(e) => setName(e.target.value.toUpperCase())} />
 
                 <label className="font-bold">Configuración predeterminada</label>
-                <select className="border p-1" value={selectedDefaultConfiguration} onChange={(e)=>setSelectedDefaultConfiguration(e.target.value.toString())}>
+                <select className="border p-1" value={selectedDefaultConfiguration} onChange={(e) => setSelectedDefaultConfiguration(e.target.value.toString())}>
                     <option value={""}>Seleccionar configuración predeterminada</option>
-                    {configurations.filter((c)=>selectedConfigurations.includes(c.id)).map((c)=>(
+                    {configurations.filter((c) => selectedConfigurations.includes(c.id)).map((c) => (
                         <option key={c.id} value={c.id}>
                             {c.procedure.shortForm}{" · "}{c.anesthesia.shortForm}{" · "}{c.stay.shortForm}
                         </option>
@@ -154,12 +165,12 @@ function page() {
                             ))}
                         </select>
                     </div>
-                </div>  
+                </div>
 
                 <div className="flex flex-col p-2 border">
                     {configurationResults.length > 0 ?
                         <button disabled={loading} onClick={selectAll} className="underline cursor-pointer disabled:cursor-pointer">
-                            {configurationResults.every((cr)=>selectedConfigurations.includes(cr.id)) ? "Deseleccionar todas" : "Seleccionar todas"}
+                            {configurationResults.every((cr) => selectedConfigurations.includes(cr.id)) ? "Deseleccionar todas" : "Seleccionar todas"}
                         </button>
                         :
                         <p>No se encontraron resultados</p>
@@ -172,7 +183,6 @@ function page() {
                     ))}
                 </div>
             </div>
-            <CreateMedicalProcedure open={isConfirmOpen} setOpen={setIsConfirmOpen} name={name} code={code} selectedConfigurations={selectedConfigurations} defaultConfigurationId={selectedDefaultConfiguration}/>
         </>
     )
 }

@@ -17,6 +17,20 @@
     background: rgba(255, 255, 255, 0.6);
 }
 
+@keyframes undo-progress {
+    from {
+        width: 100%;
+    }
+
+    to {
+        width: 0%;
+    }
+}
+
+.undo-progress {
+    animation: undo-progress 15s linear forwards;
+}
+
 /*:root {
   --background: #ffffff;
   --foreground: #171717;

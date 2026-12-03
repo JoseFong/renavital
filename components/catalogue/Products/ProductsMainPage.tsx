@@ -1,13 +1,12 @@
 "use client"
 import NavBarCatalogue from "@/components/catalogue/NavBarCatalogue"
-import DeleteManyModal from "@/components/catalogue/Products/DeleteManyModal"
-import DeleteProductModal from "@/components/catalogue/Products/DeleteProductModal"
 import UpdateProductStatus from "@/components/catalogue/Products/UpdateProductStatus"
+import UndoCreate from "@/components/public/UndoCreate"
 import { normalizeText } from "@/lib/normalizeText"
 import { ProductCategoryInfo, ProductInfo } from "@/lib/types"
 import axios from "axios"
 import { ChevronDown, ChevronUp } from "lucide-react"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
 
@@ -16,12 +15,19 @@ function ProductsMainPage() {
 
   const router = useRouter()
 
+  const [loading,setLoading] = useState(false)
+
+  const searchParams = useSearchParams()
+  const success = searchParams.get("success")
+  const created = searchParams.get("created")
+
   const [products, setProducts] = useState<ProductInfo[]>([])
 
   const [selectedProduct, setSelectedProduct] = useState<ProductInfo | null>(null)
-  const [isDeleteProductOpen, setIsDeleteProductOpen] = useState(false)
   const [isUpdateProductStatusOpen, setIsUpdateProductStatusOpen] = useState(false)
   const [isDeleteManyOpen, setIsDeleteManyOpen] = useState(false)
+
+  const [isConfirmationOpen, setIsConfirmationOpen] = useState(false)
 
   const [sortBy, setSortBy] = useState("")
 
@@ -70,6 +76,10 @@ function ProductsMainPage() {
     if (hasFetched.current) return
 
     fetchProducts()
+    if (success === "true" && created) {
+      setIsConfirmationOpen(true)
+    }
+
     hasFetched.current = true
   }, [])
 
@@ -90,36 +100,36 @@ function ProductsMainPage() {
     })
   }
 
-  if(sortBy!==""){
-    if(sortBy.includes("name")){
-      if(sortBy.includes("Up")){
-        results = results.sort((a,b)=>b.name.localeCompare(a.name))
-      }else{
-        results = results.sort((a,b)=>a.name.localeCompare(b.name))
+  if (sortBy !== "") {
+    if (sortBy.includes("name")) {
+      if (sortBy.includes("Up")) {
+        results = results.sort((a, b) => b.name.localeCompare(a.name))
+      } else {
+        results = results.sort((a, b) => a.name.localeCompare(b.name))
       }
     }
 
-    if(sortBy.includes("classification")){
-      if(sortBy.includes("Up")){
-        results = results.sort((a,b)=>(b.productClassification?.name ?? "").localeCompare((a.productClassification?.name ?? "")))
-      }else{
-        results = results.sort((a,b)=>(a.productClassification?.name ?? "").localeCompare((b.productClassification?.name ?? "")))
+    if (sortBy.includes("classification")) {
+      if (sortBy.includes("Up")) {
+        results = results.sort((a, b) => (b.productClassification?.name ?? "").localeCompare((a.productClassification?.name ?? "")))
+      } else {
+        results = results.sort((a, b) => (a.productClassification?.name ?? "").localeCompare((b.productClassification?.name ?? "")))
       }
     }
 
-    if(sortBy.includes("price")){
-      if(sortBy.includes("Up")){
-        results = results.sort((a,b)=>Number(b.price)-Number(a.price))
-      }else{
-        results = results.sort((a,b)=>Number(a.price)-Number(b.price))
+    if (sortBy.includes("price")) {
+      if (sortBy.includes("Up")) {
+        results = results.sort((a, b) => Number(b.price) - Number(a.price))
+      } else {
+        results = results.sort((a, b) => Number(a.price) - Number(b.price))
       }
     }
 
-    if(sortBy.includes("tax")){
-      if(sortBy.includes("Up")){
-        results = results.sort((a,b)=>a.taxRate-b.taxRate)
-      }else{
-        results = results.sort((b,a)=>a.taxRate-b.taxRate)
+    if (sortBy.includes("tax")) {
+      if (sortBy.includes("Up")) {
+        results = results.sort((a, b) => a.taxRate - b.taxRate)
+      } else {
+        results = results.sort((b, a) => a.taxRate - b.taxRate)
       }
     }
   }
@@ -161,9 +171,27 @@ function ProductsMainPage() {
         setSortBy("taxUp")
       } else if (sortBy === "taxUp") {
         setSortBy("")
-      }else {
+      } else {
         setSortBy("taxDown")
       }
+    }
+  }
+
+  async function fetchDeleteProduct() {
+    try {
+      setLoading(true)
+      toast.loading("Eliminando...")
+
+      await axios.delete("/api/products/"+created)
+      
+      toast.dismissAll()
+      toast.success("Producto eliminado exitosamente...")
+      fetchProducts()
+      setLoading(false)
+    } catch (e: any) {
+      setLoading(false)
+      toast.dismissAll()
+      toast.error(e.response?.data?.message ?? e.message)
     }
   }
 
@@ -175,7 +203,6 @@ function ProductsMainPage() {
         <button onClick={goToNew} className="underline cursor-pointer">Registrar nuevo</button>
         <input placeholder="Búsqueda" value={search} onChange={(e) => setSearch(e.target.value.toUpperCase())} />
         <p>{results.length} resultados</p>
-        <button onClick={() => setIsDeleteManyOpen(true)} disabled={selectedIds.length === 0} className="disabled:opacity-60 underline cursor-pointer">Eliminar seleccionados</button>
         <table>
           <thead>
             <tr>
@@ -242,7 +269,6 @@ function ProductsMainPage() {
                 </td>
                 <td className="border-2 p-1">
                   <button className="underline cursor-pointer" onClick={() => router.push("/admin/catalogo/productos/editar/" + p.id)}>Editar</button>
-                  <button onClick={() => { setSelectedProduct(p); setIsDeleteProductOpen(true) }} className="underline cursor-pointer">Eliminar</button>
                 </td>
                 <td className="border-2 p-1">
                   <button onClick={() => { setSelectedProduct(p); setIsUpdateProductStatusOpen(true) }} className="underline cursor-pointer">
@@ -254,14 +280,11 @@ function ProductsMainPage() {
           </tbody>
         </table>
       </div>
+      <UndoCreate title={"Producto creado exitosamente."} action={fetchDeleteProduct} open={isConfirmationOpen} setOpen={setIsConfirmationOpen} />
       {selectedProduct &&
         <>
           <UpdateProductStatus open={isUpdateProductStatusOpen} setOpen={setIsUpdateProductStatusOpen} product={selectedProduct} refresh={fetchProducts} />
-          <DeleteProductModal open={isDeleteProductOpen} setOpen={setIsDeleteProductOpen} product={selectedProduct} reload={fetchProducts} />
         </>
-      }
-      {selectedIds.length > 0 &&
-        <DeleteManyModal open={isDeleteManyOpen} setOpen={setIsDeleteManyOpen} selectedIds={selectedIds} reload={fetchProducts} />
       }
     </div>
   )

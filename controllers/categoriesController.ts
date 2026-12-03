@@ -1,3 +1,4 @@
+import { getNowFongFormat } from "@/lib/formatDate";
 import prisma from "@/lib/prisma";
 import { IdQuantity } from "@/lib/types";
 
@@ -21,19 +22,23 @@ export async function createCategory(data: any) {
     //validar que no exista una con el mismo nombre
     const exists = await prisma.category.findFirst({
         where: {
-            name: data.name
+            name: data.name,
+            createdAt: getNowFongFormat()
         }
     })
 
     if (exists) throw new Error("Ya existe una categoría con ese nombre.")
 
     //creacion de la categoria
-    await prisma.category.create({
+    const category = await prisma.category.create({
         data: {
             name: data.name,
-            active: true
+            active: true,
+            createdAt: getNowFongFormat()
         }
     })
+
+    return category
 }
 
 /**
@@ -176,4 +181,23 @@ export async function updateProductQuantity(id: number, idQuantities: IdQuantity
             }
         })
     }
+}
+
+export async function deleteCategory(id:number){
+    const category = await prisma.category.findFirst({
+        where: {
+            id: id
+        }
+    })
+    if(!category) throw new Error("No se encontro el concepto.")
+
+    const diff = ((new Date(getNowFongFormat())).getTime() - (new Date(category.createdAt)).getTime()) / (1000)
+    
+    if(diff > 15) throw new Error("Esta entidad no puede ser eliminada.")
+
+    await prisma.category.delete({
+        where: {
+            id: id
+        }
+    })
 }

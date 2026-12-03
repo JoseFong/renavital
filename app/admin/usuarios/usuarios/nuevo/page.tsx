@@ -76,11 +76,11 @@ function page() {
                 requireEmailCode: requireEmailCode
             }
 
-            await axios.post("/api/users",data)
+            const response = await axios.post("/api/users",data)
 
             setLoading(false) 
-            toast.success("Usuario registrado exitosamente",{id:"1"})
-            router.push("/admin/usuarios/usuarios")
+            toast.dismissAll()
+            router.push("/admin/usuarios/usuarios?success=true&created="+response.data.id)
         }catch(e:any){
             setLoading(false)
             toast.error(e.response?.data?.message ?? e.message,{id:"1"})

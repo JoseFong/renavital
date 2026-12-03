@@ -1,20 +1,29 @@
 "use client"
 import { ConfigurationInfo } from "@/lib/types"
 import axios from "axios"
-import { useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
+import { useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
 import NavBarConfig from "@/components/configurationsCot/NavBarConfig"
+import { normalizeText } from "@/lib/normalizeText"
+import UndoCreate from "@/components/public/UndoCreate"
 
 function page() {
   const router = useRouter()
+
+  const loaded = useRef(false)
 
   const [loading, setLoading] = useState(false)
 
   const [configurations, setConfigurations] = useState<ConfigurationInfo[]>([])
 
   const [search, setSearch] = useState("")
-  const [results, setResults] = useState<ConfigurationInfo[]>([])
+
+  const searchParams = useSearchParams()
+  const success = searchParams.get("success") ?? null
+  const created = searchParams.get("created") ?? null
+
+  const [isConfirmationOpen, setIsConfirmationOpen] = useState(false)
 
   async function fetchConfigurations() {
     try {
@@ -35,23 +44,47 @@ function page() {
   }
 
   useEffect(() => {
+    if (loaded.current) return
+
     fetchConfigurations()
+    if (success === "true" && created) {
+      setIsConfirmationOpen(true)
+    }
+
+    loaded.current = true
   }, [])
 
-  useEffect(() => {
-    if (search.trim() === "") {
-      setResults(configurations)
-    } else {
-      let aux = [...configurations]
-      aux = aux.filter((a: ConfigurationInfo) => a.code.includes(search.trim().toUpperCase()) || a.anesthesia.name.includes(search.trim().toUpperCase()) || a.procedure.name.includes(search.trim().toUpperCase()) || a.stay.name.includes(search.trim().toUpperCase()))
-      setResults(aux)
-    }
-  }, [search])
+  let results = [...configurations]
+  if (search.trim() !== "") {
+    let s = normalizeText(search)
+    results = results.filter((c) => {
+      const text =
+        normalizeText(c.anesthesia.name) + " " + normalizeText(c.anesthesia.code) + " " + normalizeText(c.anesthesia.shortForm) + " " +
+      normalizeText(c.stay.name) + " " + normalizeText(c.stay.code) + " " + normalizeText(c.stay.shortForm) + " " +
+      normalizeText(c.procedure.name) + " " + normalizeText(c.procedure.code) + " " + normalizeText(c.procedure.shortForm) + " " +
+      normalizeText(c.code)
 
-  useEffect(() => {
-    if (configurations)
-      setResults(configurations)
-  }, [configurations])
+      if (text.includes(s)) return c
+    })
+  }
+
+  async function fetchDeleteConfiguration() {
+    try {
+      setLoading(true)
+      toast.loading("Eliminando...")
+
+      await axios.delete("/api/configurations/"+created)
+
+      setLoading(false)
+      toast.dismissAll()
+      toast.success("Configuración eliminada exitosamente.")
+      fetchConfigurations()
+    } catch (e: any) {
+      setLoading(false)
+      toast.dismissAll()
+      toast.error(e.response?.data?.message ?? e.message)
+    }
+  }
 
   return (
     <div>
@@ -90,6 +123,7 @@ function page() {
           </tbody>
         </table>
       </div>
+      <UndoCreate title={"Configuración creada exitosamente."} action={fetchDeleteConfiguration} open={isConfirmationOpen} setOpen={setIsConfirmationOpen}/>
     </div>
   )
 }

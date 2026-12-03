@@ -1,3 +1,4 @@
+import { getNowFongFormat } from "@/lib/formatDate";
 import prisma from "@/lib/prisma";
 
 /**
@@ -38,12 +39,13 @@ export async function createAnesthesia(data:any){
     })
     if(exists) throw new Error("Ya existe un tipo de anestesia con esa abreviación.")
 
-    await prisma.anesthesia.create({
+    return await prisma.anesthesia.create({
         data: {
             name: data.name,
             code: data.code,
             active: true,
-            shortForm: data.shortForm
+            shortForm: data.shortForm,
+            createdAt: getNowFongFormat()
         }
     })
 }
@@ -126,6 +128,25 @@ export async function getActiveAnesthesias(){
     return await prisma.anesthesia.findMany({
         where: {
             active: true
+        }
+    })
+}
+
+export async function deleteAnesthesia(id:number){
+    const anesthesia = await prisma.anesthesia.findFirst({
+        where: {
+            id: id
+        }
+    })
+    if(!anesthesia) throw new Error("No se encontró el tipo de anestesia.")
+
+    const diff = ((new Date()).getTime() - (new Date(anesthesia.createdAt)).getTime()) / 1000
+
+    if(diff > 15) throw new Error("No se puede eliminar esta entidad.")
+
+    await prisma.anesthesia.delete({
+        where: {
+            id: id
         }
     })
 }

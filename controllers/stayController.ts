@@ -1,3 +1,5 @@
+import { canBeDeleted } from "@/lib/canBeDeleted";
+import { getNowFongFormat } from "@/lib/formatDate";
 import prisma from "@/lib/prisma";
 
 /**
@@ -29,14 +31,17 @@ export async function createStay(data: any) {
     if (exists) throw new Error("Ya existe un tipo de estancia con esa abreviación.")
 
     //crear tipo de estancia
-    await prisma.stay.create({
+    const stay = await prisma.stay.create({
         data: {
             code: data.code,
             name: data.name,
             active: true,
-            shortForm: data.shortForm
+            shortForm: data.shortForm,
+            createdAt: getNowFongFormat()
         }
     })
+
+    return stay
 }
 
 /**
@@ -125,6 +130,23 @@ export async function getActiveStays() {
     return await prisma.stay.findMany({
         where: {
             active: true
+        }
+    })
+}
+
+export async function deleteStay(id:number){
+    const stay = await prisma.stay.findFirst({
+        where: {
+            id: id
+        }
+    })
+    if(!stay) throw new Error("No se encontró el tipo de estancia.")
+
+    if(!canBeDeleted(stay.createdAt)) throw new Error("Esta entidad no puede ser eliminada.")
+        
+    await prisma.stay.delete({
+        where: {
+            id: id
         }
     })
 }

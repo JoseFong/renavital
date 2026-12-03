@@ -27,6 +27,8 @@ model Product {
   taxRate                 Float
   taxExempt               Boolean @default(false)
 
+  createdAt String @default("2026-11-30T09:00:00")
+
   productClassification ProductClassification? @relation(fields: [productClassificationId], references: [id])
   productCategories     ProductCategory[]
   ruleTargets           RuleTarget[]
@@ -39,6 +41,8 @@ model ProductClassification {
   name     String
   parentId Int?
 
+  createdAt String @default("2026-11-30T09:00:00")
+
   products Product[]
 }
 
@@ -46,6 +50,8 @@ model Category {
   id     Int     @id @default(autoincrement())
   name   String  @unique
   active Boolean
+
+  createdAt String @default("2026-11-30T09:00:00")
 
   productCategories       ProductCategory[]
   configurationCategories ConfigurationCategories[]
@@ -58,6 +64,8 @@ model ProductCategory {
   productId  Int
   categoryId Int
   quantity   Int
+
+  createdAt String @default("2026-11-30T09:00:00")
 
   product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
@@ -76,6 +84,8 @@ model Procedure {
   active    Boolean
   shortForm String
 
+  createdAt String @default("2026-11-30T09:00:00")
+
   configurations Configuration[]
 }
 
@@ -85,6 +95,8 @@ model Anesthesia {
   name      String
   active    Boolean
   shortForm String
+
+  createdAt String @default("2026-11-30T09:00:00")
 
   configurations Configuration[]
 }
@@ -96,6 +108,8 @@ model Stay {
   active    Boolean
   shortForm String
 
+  createdAt String @default("2026-11-30T09:00:00")
+
   configurations Configuration[]
 }
 
@@ -105,6 +119,8 @@ model Configuration {
   procedureId  Int
   anesthesiaId Int
   stayId       Int
+
+  createdAt String @default("2026-11-30T09:00:00")
 
   procedure  Procedure  @relation(fields: [procedureId], references: [id], onDelete: Cascade)
   anesthesia Anesthesia @relation(fields: [anesthesiaId], references: [id], onDelete: Cascade)
@@ -126,6 +142,8 @@ model ConfigurationCategories {
   configuration Configuration @relation(fields: [configurationId], references: [id], onDelete: Cascade)
   category      Category      @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
+  createdAt String @default("2026-11-30T09:00:00")
+
   @@unique([configurationId, categoryId])
 }
 
@@ -139,6 +157,8 @@ model Rule {
   categorySource Category? @relation(fields: [categorySourceId], references: [id], onDelete: Cascade)
   productSource  Product?  @relation(fields: [productSourceId], references: [id], onDelete: Cascade)
 
+  createdAt String @default("2026-11-30T09:00:00")
+
   ruleTargets RuleTarget[]
 }
 
@@ -147,6 +167,8 @@ model RuleTarget {
   productId Int
   quantity  Int
   ruleId    Int
+
+  createdAt String @default("2026-11-30T09:00:00")
 
   rule    Rule    @relation(fields: [ruleId], references: [id], onDelete: Cascade)
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
@@ -188,6 +210,8 @@ model Patient {
   canQuote Boolean
   code     String
 
+  createdAt String @default("2026-11-30T09:00:00")
+
   codeUsages   CodeUsage[]
   quotes       Quote[]
   personEvents PersonEvent[]
@@ -197,6 +221,8 @@ model Specialty {
   id     Int     @id @default(autoincrement())
   name   String
   active Boolean @default(true)
+
+  createdAt String @default("2026-11-30T09:00:00")
 
   doctorSpecialties           DoctorSpecialty[]
   medicalProcedureSpecialties MedicalProcedureSpecialty[]
@@ -233,6 +259,8 @@ model Doctor {
 
   active Boolean @default(true)
 
+  createdAt String @default("2026-11-30T09:00:00")
+
   doctorSpecialties DoctorSpecialty[]
   exchangeRates     ExchangeRate[]
   codeUsages        CodeUsage[]
@@ -246,6 +274,8 @@ model DoctorSpecialty {
   specialtyId Int
   doctorId    Int
 
+  createdAt String @default("2026-11-30T09:00:00")
+
   specialty Specialty @relation(fields: [specialtyId], references: [id], onDelete: Cascade)
   doctor    Doctor    @relation(fields: [doctorId], references: [id], onDelete: Cascade)
 }
@@ -255,6 +285,8 @@ model ExchangeRate {
   doctorId        Int
   configurationId Int
   exchangeRate    Float
+
+  createdAt String @default("2026-11-30T09:00:00")
 
   configuration Configuration @relation(fields: [configurationId], references: [id], onDelete: Cascade)
   doctor        Doctor        @relation(fields: [doctorId], references: [id], onDelete: Cascade)
@@ -276,6 +308,8 @@ model Code {
   discount       Float
   valid          Boolean
 
+  createdAt String @default("2026-11-30T09:00:00")
+
   codeUsages CodeUsage[]
   quotes     Quote[]
 }
@@ -287,6 +321,8 @@ model CodeUsage {
   patientId    Int?
   numberOfUses Int
   valid        Boolean
+
+  createdAt String @default("2026-11-30T09:00:00")
 
   code    Code     @relation(fields: [codeId], references: [id], onDelete: Cascade)
   patient Patient? @relation(fields: [patientId], references: [id], onDelete: Cascade)
@@ -304,6 +340,8 @@ model MedicalProcedure {
   active                 Boolean
   defaultConfigurationId Int?
 
+  createdAt String @default("2026-11-30T09:00:00")
+
   medicalProcedureConfigurations MedicalProcedureConfiguration[]
   medicalProcedureSpecialties    MedicalProcedureSpecialty[]
   defaultConfiguration           Configuration?                  @relation(fields: [defaultConfigurationId], references: [id])
@@ -314,8 +352,10 @@ model MedicalProcedureConfiguration {
   medicalProcedureId Int
   configurationId    Int
 
-  medicalProcedure MedicalProcedure @relation(fields: [medicalProcedureId], references: [id])
-  configuration    Configuration    @relation(fields: [configurationId], references: [id])
+  createdAt String @default("2026-11-30T09:00:00")
+
+  medicalProcedure MedicalProcedure @relation(fields: [medicalProcedureId], references: [id],onDelete: Cascade)
+  configuration    Configuration    @relation(fields: [configurationId], references: [id],onDelete: Cascade)
 }
 
 model MedicalProcedureSpecialty {
@@ -323,8 +363,10 @@ model MedicalProcedureSpecialty {
   medicalProcedureId Int
   specialtyId        Int
 
-  medicalProcedure MedicalProcedure @relation(fields: [medicalProcedureId], references: [id])
-  specialty        Specialty        @relation(fields: [specialtyId], references: [id])
+  createdAt String @default("2026-11-30T09:00:00")
+
+  medicalProcedure MedicalProcedure @relation(fields: [medicalProcedureId], references: [id],onDelete: Cascade)
+  specialty        Specialty        @relation(fields: [specialtyId], references: [id],onDelete: Cascade)
 }
 
 ///////////////////////////////////
@@ -347,15 +389,20 @@ model User {
   restrictByIp     Boolean
   requireEmailCode Boolean
 
-  doctor   Doctor?   @relation(fields: [doctorId], references: [id])
-  userRole UserRole? @relation(fields: [userRoleId], references: [id])
-  sessions Session[]
+  createdAt String @default("2026-11-30T09:00:00")
+
+  doctor    Doctor?    @relation(fields: [doctorId], references: [id])
+  userRole  UserRole?  @relation(fields: [userRoleId], references: [id])
+  sessions  Session[]
+  auditLogs AuditLog[]
 }
 
 model UserRole {
   id          Int      @id @default(autoincrement())
   name        String
   permissions String[]
+
+  createdAt String @default("2026-11-30T09:00:00")
 
   users User[]
 }
@@ -443,6 +490,8 @@ model Room {
   name   String
   active Boolean
 
+  createdAt String @default("2026-11-30T09:00:00")
+
   events Event[]
 }
 
@@ -456,6 +505,8 @@ model Event {
   roomId         Int?
   quoteBaseFolio String?
 
+  createdAt String @default("2026-11-30T09:00:00")
+
   room         Room?         @relation(fields: [roomId], references: [id])
   personEvents PersonEvent[]
 }
@@ -466,7 +517,20 @@ model PersonEvent {
   patientId Int?
   eventId   Int
 
+  createdAt String @default("2026-11-30T09:00:00")
+
   event   Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
   doctor  Doctor?  @relation(fields: [doctorId], references: [id], onDelete: Cascade)
   patient Patient? @relation(fields: [patientId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id       Int    @id @default(autoincrement())
+  entity   String
+  entityId Int
+  type     String
+  userId   Int?
+  date     String
+
+  user User? @relation(fields: [userId], references: [id])
 }

@@ -23,9 +23,9 @@ export async function POST(req:NextRequest){
     try{
         const data = await req.json()
 
-        await createRoom(data)
+        const room = await createRoom(data)
 
-        return NextResponse.json({status:200})
+        return NextResponse.json(room)
     }catch(e:any){
         return NextResponse.json({message:e.message},{status:500})
     }

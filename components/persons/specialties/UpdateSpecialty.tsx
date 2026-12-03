@@ -4,7 +4,7 @@ import axios from "axios"
 import { useEffect, useState } from "react"
 import toast from "react-hot-toast"
 
-function UpdateSpecialty({ open, setOpen, reload,specialty }: { open: any, setOpen: any, reload: any,specialty:Specialty|null }) {
+function UpdateSpecialty({ open, setOpen, reload,specialty }: { open: any, setOpen: any, reload: any,specialty:any }) {
     const [name, setName] = useState("")
 
     const [loading,setLoading] = useState(false)

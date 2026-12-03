@@ -1,9 +1,11 @@
 "use client"
 import { Doctor } from "@/app/generated/prisma/client"
+import ToggleDoctorStatus from "@/components/persons/medicos/ToggleDoctorStatus"
 import NavBarPersons from "@/components/persons/PersonsNavBar"
+import UndoCreate from "@/components/public/UndoCreate"
 import { normalizeText } from "@/lib/normalizeText"
 import axios from "axios"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
 
@@ -12,8 +14,19 @@ function page() {
 
   const router = useRouter()
 
+  const searchParams = useSearchParams()
+  const success = searchParams.get("success")
+  const created = searchParams.get("created")
+
+  const [loading, setLoading] = useState(false)
+
   const [doctors, setDoctors] = useState<Doctor[]>([])
   const [search, setSearch] = useState("")
+
+  const [selectedDoctor, setSelectedDoctor] = useState<Doctor>()
+  const [isToggleStatusOpen, setIsToggleStatusOpen] = useState(false)
+
+  const [isConfirmationOpen, setIsConfirmationOpen] = useState(false)
 
   async function fetchDoctors() {
     try {
@@ -31,6 +44,9 @@ function page() {
   useEffect(() => {
     if (loaded.current) return
     fetchDoctors()
+    if (success === "true" && created) {
+      setIsConfirmationOpen(true)
+    }
     loaded.current = true
   }, [])
 
@@ -63,6 +79,24 @@ function page() {
     router.push("/admin/personas/medicos/" + id)
   }
 
+  async function fetchDeleteDoctor(){
+    try{
+      setLoading(true)
+      toast.loading("Eliminando...")
+
+      await axios.delete("/api/doctors/"+created)
+
+      setLoading(false)
+      toast.dismissAll()
+      toast.success("Médico eliminado exitosamente.")
+      fetchDoctors()
+    }catch(e:any){
+      setLoading(false)
+      toast.dismissAll()
+      toast.error(e.response?.data?.message ?? e.message)
+    }
+  }
+
   return (
     <>
       <NavBarPersons selected="medicos" />
@@ -83,47 +117,49 @@ function page() {
           onChange={(e) => setSearch(e.target.value)}
         />
 
-        <div className="grid grid-cols-5 bg-zinc-100 border rounded-md p-2 text-lg">
-          <h2 className="font-bold">Nombre</h2>
-          <h2 className="font-bold">Teléfono</h2>
-          <h2 className="font-bold">Cédula profesional</h2>
-          <h2 className="font-bold">RFC</h2>
-          <h2 className="font-bold">Acciones</h2>
-        </div>
-
-        <div className="flex flex-col text-lg">
-          {doctorResults.sort((a,b)=>a.firstName.localeCompare(b.firstName)).map((d, index) => (
-            <div
-              key={d.id}
-              className={`${index === 0 && "rounded-t-lg"} ${
-                index === doctorResults.length - 1 && "rounded-b-lg"
-              } ${
-                index % 2 === 0 && "bg-zinc-100"
-              } hover:bg-zinc-200 cursor-pointer border grid grid-cols-5 p-2`}
-              onClick={() => goToDoctorPage(d.id)}
-            >
-              <p>
-                {d.firstName}{" "}
-                {d.lastName}{" "}
-                {d.secondLastName ?? ""}
-              </p>
-
-              <p>
-                {d.countryCode}{" "}
-                {d.phone}
-              </p>
-
-              <p>{d.licenseNumber}</p>
-
-              <p>{d.rfc ?? "-"}</p>
-
-              <button className="underline cursor-pointer text-start">
-                Ver más
-              </button>
-            </div>
-          ))}
-        </div>
+        <table>
+          <thead>
+            <tr>
+              <th className="p-1 border">Nombre</th>
+              <th className="p-1 border">Teléfono</th>
+              <th className="p-1 border">Cédula Profesional</th>
+              <th className="p-1 border">RFC</th>
+              <th className="p-1 border">Estado</th>
+              <th className="p-1 border">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {doctors.map((d) => (
+              <tr key={d.id}>
+                <td className="border p-1">
+                  {d.firstName}{" "}{d.lastName}{" "}{d.secondLastName ?? ""}
+                </td>
+                <td className="border p-1">
+                  {d.countryCode}{" "}{d.phone}
+                </td>
+                <td className="border p-1">
+                  {d.licenseNumber ?? "-"}
+                </td>
+                <td className="border p-1">
+                  {d.rfc ?? "-"}
+                </td>
+                <td className="border p-1">
+                  <button className="underline cursor-pointer" onClick={() => { setSelectedDoctor(d); setIsToggleStatusOpen(true) }}>
+                    {d.active ? "Activo" : "Inactivo"}
+                  </button>
+                </td>
+                <td className="border p-1">
+                  <button onClick={() => goToDoctorPage(d.id)} className="underline cursor-pointer">Ver más</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
+      <UndoCreate title={"Médico registrado exitosamente."} action={fetchDeleteDoctor} open={isConfirmationOpen} setOpen={setIsConfirmationOpen}/>
+      {selectedDoctor && <>
+        <ToggleDoctorStatus open={isToggleStatusOpen} setOpen={setIsToggleStatusOpen} doctor={selectedDoctor} reload={fetchDoctors} />
+      </>}
     </>
   )
 }

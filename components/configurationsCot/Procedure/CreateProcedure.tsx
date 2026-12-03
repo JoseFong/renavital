@@ -4,7 +4,19 @@ import axios from "axios"
 import { useState } from "react"
 import toast from "react-hot-toast"
 
-function CreateProcedure({ open, setOpen, reload }: { open: any, setOpen: any, reload: () => void }) {
+function CreateProcedure({
+    open,
+    setOpen,
+    reload,
+    setIsConfirmationOpen,
+    setCreated
+}: {
+    open: any,
+    setOpen: any,
+    reload: () => void,
+    setIsConfirmationOpen: (open: boolean) => void
+    setCreated: any
+}) {
     const [code, setCode] = useState("")
     const [name, setName] = useState("")
     const [shortForm,setShortForm] = useState("")
@@ -14,11 +26,13 @@ function CreateProcedure({ open, setOpen, reload }: { open: any, setOpen: any, r
     function reset(){
         setCode("")
         setName("")
+        setShortForm("")
     }
 
     async function fetchCreate() {
         try {
             setLoading(true)
+            toast.loading("Cargando...")
 
             if(code.trim()==="" || name.trim()==="" || shortForm.trim()==="") throw new Error("Complete todos los campos.")
             
@@ -27,20 +41,20 @@ function CreateProcedure({ open, setOpen, reload }: { open: any, setOpen: any, r
                 name: name.trim(),
                 shortForm: shortForm.trim()
             }
-
-            await axios.post("/api/procedures",data)
-            toast.success("Tipo de procedimiento creado exitosamente.")
+            
+            const response = await axios.post("/api/procedures",data)
+            
+            toast.dismissAll()
+            setIsConfirmationOpen(true)
+            setCreated(response.data.id)
             reload()
             setLoading(false)
             reset()
             setOpen(false)
         } catch (e: any) {
+            toast.dismissAll()
             setLoading(false)
-            if (e.response && e.response.data && e.response.data.message) {
-                toast.error(e.response.data.message)
-            } else {
-                toast.error(e.message)
-            }
+            toast.error(e.response?.data?.message ?? e.message)
         }
     }
 

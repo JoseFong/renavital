@@ -81,11 +81,10 @@ function page() {
                 taxExempt: taxExempt
             }
 
-            await axios.post("/api/products",data)
+            const response = await axios.post("/api/products",data)
 
             setLoading(false)
-            toast.success("Producto registrado exitosamente.")
-            router.push("/admin/catalogo/productos")
+            router.push("/admin/catalogo/productos?success=true&created="+response.data.id)
         } catch (e: any) {
             setLoading(false)
             if (e.response && e.response.data && e.response.data.message) {

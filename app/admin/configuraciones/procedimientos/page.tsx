@@ -4,6 +4,7 @@ import NavBarConfig from "@/components/configurationsCot/NavBarConfig"
 import CreateProcedure from "@/components/configurationsCot/Procedure/CreateProcedure"
 import UpdateProcedure from "@/components/configurationsCot/Procedure/UpdateProcedure"
 import UpdateProcedureStatus from "@/components/configurationsCot/Procedure/UpdateProcedureStatus"
+import UndoCreate from "@/components/public/UndoCreate"
 import axios from "axios"
 import { useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
@@ -18,6 +19,9 @@ function page() {
   const [isCreateProcedureOpen,setIsCreateProcedureOpen] = useState(false)
   const [isUpdateProcedureOpen,setIsUpdateProcedureOpen] = useState(false)
   const [isUpdateStatusOpen,setIsUpdateStatusOpen] = useState(false)
+  
+  const [isConfirmationOpen,setIsConfirmationOpen] = useState(false)
+  const [created,setCreated] = useState()
 
   async function fetchProcedures() {
     try {
@@ -26,6 +30,26 @@ function page() {
       const response = await axios.get("/api/procedures")
       setProcedures(response.data)
 
+      setLoading(false)
+    } catch (e: any) {
+      setLoading(false)
+      if (e.response && e.response.data && e.response.data.message) {
+        toast.error(e.response.data.message)
+      } else {
+        toast.error(e.message)
+      }
+    }
+  }
+
+  async function fetchDeleteProcedure() {
+    try {
+      setLoading(true)
+      toast.loading("Eliminando...")
+
+      await axios.delete("/api/procedures/"+created)
+
+      toast.dismissAll()
+      fetchProcedures()
       setLoading(false)
     } catch (e: any) {
       setLoading(false)
@@ -80,7 +104,8 @@ function page() {
           </tbody>
         </table>
       </div>
-      <CreateProcedure open={isCreateProcedureOpen} setOpen={setIsCreateProcedureOpen} reload={fetchProcedures}/>
+      <CreateProcedure open={isCreateProcedureOpen} setOpen={setIsCreateProcedureOpen} reload={fetchProcedures} setIsConfirmationOpen={setIsConfirmationOpen} setCreated={setCreated}/>
+      <UndoCreate title={"Procedimiento creado exitosamente."} action={fetchDeleteProcedure} open={isConfirmationOpen} setOpen={setIsConfirmationOpen}/>
       {selectedProcedure && <>
         <UpdateProcedureStatus open={isUpdateStatusOpen} setOpen={setIsUpdateStatusOpen} procedure={selectedProcedure} reload={fetchProcedures}/>
         <UpdateProcedure open={isUpdateProcedureOpen} setOpen={setIsUpdateProcedureOpen} procedure={selectedProcedure} reload={fetchProcedures}/>

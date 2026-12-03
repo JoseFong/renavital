@@ -4,9 +4,10 @@ import CreateCategoryModal from "@/components/catalogue/Category/CreateCategoryM
 import UpdateCategoryModal from "@/components/catalogue/Category/UpdateCategoryModal"
 import UpdateStatusCategory from "@/components/catalogue/Category/UpdateStatusCategory"
 import NavBarCatalogue from "@/components/catalogue/NavBarCatalogue"
+import UndoCreate from "@/components/public/UndoCreate"
 import axios from "axios"
 import { useRouter } from "next/navigation"
-import { useEffect, useRef, useState } from "react"
+import { use, useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
 
 function page() {
@@ -14,12 +15,17 @@ function page() {
 
   const router = useRouter()
 
+  const [loading,setLoading] = useState(false)
+
   const [categories, setCategories] = useState<Category[]>([])
 
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [isUpdateStatusOpen, setIsUpdateStatusOpen] = useState(false)
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false)
+
+  const [isConfirmationOpen,setIsConfirmationOpen] = useState(false)
+  const [created,setCreated] = useState()
 
   async function fetchCategories() {
     try {
@@ -40,6 +46,24 @@ function page() {
     fetchCategories()
     hasFetched.current = true
   }, [])
+
+  async function fetchDeleteCategory() {
+    try {
+      setLoading(true)
+      toast.loading("Eliminando...")
+
+      await axios.delete("/api/categories/"+created)
+      
+      setLoading(false)
+      fetchCategories()
+      toast.dismissAll()
+      toast.success("Concepto eliminado exitosamente.")
+    } catch (e: any) {
+      setLoading(false)
+      toast.dismissAll()
+      toast.error(e.response?.data?.message ?? e.message)
+    }
+  }
 
   return (
     <div>
@@ -77,7 +101,8 @@ function page() {
           </tbody>
         </table>
       </div>
-      <CreateCategoryModal open={isCreateModalOpen} setOpen={setIsCreateModalOpen} reload={fetchCategories} />
+      <CreateCategoryModal open={isCreateModalOpen} setOpen={setIsCreateModalOpen} reload={fetchCategories} setIsConfirmationOpen={setIsConfirmationOpen} setCreated={setCreated} />
+      <UndoCreate title={"Concepto creado exitosamente."} action={fetchDeleteCategory} open={isConfirmationOpen} setOpen={setIsConfirmationOpen}/>
       {selectedCategory &&
         <>
           <UpdateStatusCategory open={isUpdateStatusOpen} setOpen={setIsUpdateStatusOpen} category={selectedCategory} reload={fetchCategories} />

@@ -2,10 +2,11 @@
 import UpdateMedicalProcedure from "@/components/catalogue/MedicalProcedures/UpdateMedicalProcedure"
 import UpdateStatus from "@/components/catalogue/MedicalProcedures/UpdateStatus"
 import NavBarCatalogue from "@/components/catalogue/NavBarCatalogue"
+import UndoCreate from "@/components/public/UndoCreate"
 import { normalizeText } from "@/lib/normalizeText"
 import { MedicalProcedureInfo } from "@/lib/types"
 import axios from "axios"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
 
@@ -14,13 +15,21 @@ function page() {
 
   const loaded = useRef(false)
 
+  const [loading,setLoading] = useState(false)
+
+  const searchParams = useSearchParams()
+  const success = searchParams.get("success")
+  const created = searchParams.get("created")
+
   const [medicalProcedures, setMedicalProcedures] = useState<MedicalProcedureInfo[]>([])
 
   const [selectedMedicalProcedure, setSelectedMedicalProcedure] = useState<any>()
   const [isUpdateOpen, setIsUpdateOpen] = useState(false)
   const [isStatusOpen, setIsStatusOpen] = useState(false)
 
-  const [search,setSearch] = useState("")
+  const [isConfirmationOpen, setIsConfirmationOpen] = useState(false)
+
+  const [search, setSearch] = useState("")
 
   async function fetchMedicalProcedures() {
     try {
@@ -31,17 +40,41 @@ function page() {
     }
   }
 
+  async function fetchDeleteMedicalProcedure() {
+    try {
+      setLoading(true)
+      toast.loading("Eliminando...")
+
+      await axios.delete("/api/medicalProcedures/"+created)
+
+      setLoading(false)
+      toast.dismissAll()
+      toast.success("Procedimiento médico eliminado exitosamente.")
+      fetchMedicalProcedures()
+    } catch (e: any) {
+      setLoading(false)
+      toast.dismissAll()
+      toast.error(e.response?.data?.message ?? e.message)
+    }
+  }
+
+
   useEffect(() => {
     if (loaded.current) return
+
     fetchMedicalProcedures()
+    if (success === "true" && created) {
+      setIsConfirmationOpen(true)
+    }
+
     loaded.current = true
   }, [])
 
   let results = [...medicalProcedures]
-  if(search.trim()!==""){
+  if (search.trim() !== "") {
     let s = normalizeText(search)
-    results = results.filter((r)=>{
-      if(normalizeText(r.code).includes(s) || normalizeText(r.name).includes(s)) return r
+    results = results.filter((r) => {
+      if (normalizeText(r.code).includes(s) || normalizeText(r.name).includes(s)) return r
     })
   }
 
@@ -51,7 +84,7 @@ function page() {
       <div className="flex flex-col gap-1 p-5">
         <h1 className="font-bold text-lg">Procedimientos Médicos Específicos</h1>
         <button onClick={() => router.push("/admin/catalogo/procedimientos/nuevo")} className="underline cursor-pointer">Registrar procedimiento</button>
-        <input className="border" placeholder="Buscar procedimientos" value={search} onChange={(e)=>setSearch(e.target.value)}/>
+        <input className="border" placeholder="Buscar procedimientos" value={search} onChange={(e) => setSearch(e.target.value)} />
         <table>
           <thead>
             <tr>
@@ -64,20 +97,20 @@ function page() {
             </tr>
           </thead>
           <tbody>
-            {results.sort((a,b)=>a.code.localeCompare(b.code)).map((mp) => (
+            {results.sort((a, b) => a.code.localeCompare(b.code)).map((mp) => (
               <tr key={mp.id}>
                 <td className="border p-1">{mp.code}</td>
                 <td className="border p-1">{mp.name}</td>
                 <td className="border p-1">
-                  <button onClick={()=>{setSelectedMedicalProcedure(mp); setIsStatusOpen(true)}} className="underline cursor-pointer">
+                  <button onClick={() => { setSelectedMedicalProcedure(mp); setIsStatusOpen(true) }} className="underline cursor-pointer">
                     {mp.active ? "Activo" : "Inactivo"}
                   </button>
                 </td>
                 <td className="border p-1">
-                  <button onClick={()=>router.push("/admin/catalogo/procedimientos/"+mp.id+"/configuraciones")} className="underline cursor-pointer">Gestionar ({mp.medicalProcedureConfigurations.length})</button>
+                  <button onClick={() => router.push("/admin/catalogo/procedimientos/" + mp.id + "/configuraciones")} className="underline cursor-pointer">Gestionar ({mp.medicalProcedureConfigurations.length})</button>
                 </td>
                 <td className="border p-1">
-                  <button onClick={()=>router.push("/admin/catalogo/procedimientos/"+mp.id+"/especialidades")} className="underline cursor-pointer">Gestionar ({mp.medicalProcedureSpecialties.length})</button>
+                  <button onClick={() => router.push("/admin/catalogo/procedimientos/" + mp.id + "/especialidades")} className="underline cursor-pointer">Gestionar ({mp.medicalProcedureSpecialties.length})</button>
                 </td>
                 <td className="border p-1">
                   <button onClick={() => { setSelectedMedicalProcedure(mp); setIsUpdateOpen(true) }} className="underline cursor-pointer">Editar</button>
@@ -87,9 +120,10 @@ function page() {
           </tbody>
         </table>
       </div>
+      <UndoCreate title={"Procedimiento médico creado exitosamente."} action={fetchDeleteMedicalProcedure} open={isConfirmationOpen} setOpen={setIsConfirmationOpen} />
       {selectedMedicalProcedure &&
         <>
-          <UpdateStatus open={isStatusOpen} setOpen={setIsStatusOpen} reload={fetchMedicalProcedures} medicalProcedure={selectedMedicalProcedure}/>
+          <UpdateStatus open={isStatusOpen} setOpen={setIsStatusOpen} reload={fetchMedicalProcedures} medicalProcedure={selectedMedicalProcedure} />
           <UpdateMedicalProcedure open={isUpdateOpen} setOpen={setIsUpdateOpen} reload={fetchMedicalProcedures} medicalProcedure={selectedMedicalProcedure} />
         </>
       }

@@ -25,9 +25,9 @@ export async function POST(req:NextRequest){
 
         const data = await req.json()
 
-        await createUser(data)
+        const user = await createUser(data)
 
-        return NextResponse.json({status:200})
+        return NextResponse.json(user)
     }catch(e:any){
         return NextResponse.json({message:e.message},{status:500})
     }

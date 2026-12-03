@@ -1,4 +1,6 @@
 import { Category, Configuration, ConfigurationCategories, Product } from "@/app/generated/prisma/client";
+import { canBeDeleted } from "@/lib/canBeDeleted";
+import { getNowFongFormat } from "@/lib/formatDate";
 import prisma from "@/lib/prisma";
 
 /**
@@ -50,19 +52,19 @@ export async function createConfiguration(data: any) {
             procedureId: data.procedureId,
             anesthesiaId: data.anesthesiaId,
             stayId: data.stayId,
-            active: true
+            createdAt: getNowFongFormat()
         }
     })
-
-    console.log(data.selectedCategories)
 
     await prisma.configurationCategories.createMany({
         data: data.selectedCategories.map((sc: number) => ({
             configurationId: configuration.id,
             categoryId: sc,
-            active: true
+            createdAt: getNowFongFormat()
         }))
     })
+
+    return configuration
 }
 
 export async function getConfiguationFromId(id: number) {
@@ -194,5 +196,22 @@ export async function assignMedicalProceduresToConfiguration(id: number, medical
                 configurationId: id
             }))
         })
+    })
+}
+
+export async function deleteConfiguration(id:number){
+    const configuration = await prisma.configuration.findFirst({
+        where: {
+            id: id
+        }
+    })
+    if(!configuration) throw new Error("No se encontró la configuración.")
+
+    if(!canBeDeleted(configuration.createdAt)) throw new Error("No se puede eliminar esta entidad.")
+
+    await prisma.configuration.delete({
+        where: {
+            id: id
+        }
     })
 }

@@ -29,9 +29,11 @@ export async function GET(req:NextRequest) {
 export async function POST(req: NextRequest) {
     try {
         const data = await req.json()
-        await createProcedure(data)
+        const procedure = await createProcedure(data)
 
-        return NextResponse.json({ status: 200 })
+        console.log(procedure)
+
+        return NextResponse.json(procedure)
     } catch (e: any) {
         return NextResponse.json({ message: e.message }, { status: 500 })
     }

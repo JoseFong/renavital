@@ -1,3 +1,5 @@
+import { canBeDeleted } from "@/lib/canBeDeleted";
+import { getNowFongFormat } from "@/lib/formatDate";
 import prisma from "@/lib/prisma";
 
 export async function getAllSpecialties() {
@@ -12,11 +14,14 @@ export async function createSpecialty(data: any) {
     })
     if (exists) throw new Error("Ya existe una especialidad con ese nombre.")
 
-    await prisma.specialty.create({
+    const specialty = await prisma.specialty.create({
         data: {
-            name: data.name
+            name: data.name,
+            createdAt: getNowFongFormat()
         }
     })
+
+    return specialty
 }
 
 export async function updateSpecialty(id: number, data: any) {
@@ -145,5 +150,40 @@ export async function assignProceduresToSpecialty(id:number,medicalProcedureIds:
                 specialtyId: id
             }))
         })
+    })
+}
+
+export async function toggleSpecialtyStatus(id:number){
+    const specialty = await prisma.specialty.findFirst({
+        where: {
+            id: id
+        }
+    })
+    if(!specialty) throw new Error("No se encontró la especialidad.")
+
+    await prisma.specialty.update({
+        where: {
+            id: id
+        },
+        data: {
+            active: !specialty.active
+        }
+    })
+}
+
+export async function deleteSpecialty(id:number){
+    const specialty = await prisma.specialty.findFirst({
+        where: {
+            id: id
+        }
+    })
+    if(!specialty) throw new Error("No se encontró la especialidad.")
+
+    if(!canBeDeleted(specialty.createdAt)) throw new Error("No se puede eliminar esta entidad.")
+
+    await prisma.specialty.delete({
+        where: {
+            id: id
+        }
     })
 }

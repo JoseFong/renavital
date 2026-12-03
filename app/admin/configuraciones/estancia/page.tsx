@@ -4,6 +4,7 @@ import NavBarConfig from "@/components/configurationsCot/NavBarConfig"
 import CreateStay from "@/components/configurationsCot/Stays/CreateStay"
 import UpdateStay from "@/components/configurationsCot/Stays/UpdateStay"
 import UpdateStayStatus from "@/components/configurationsCot/Stays/UpdateStayStatus"
+import UndoCreate from "@/components/public/UndoCreate"
 import axios from "axios"
 import { useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
@@ -20,6 +21,9 @@ function page() {
   const [isUpdateStayOpen, setIsUpdateStayOpen] = useState(false)
   const [isUpdateStayStatusOpen, setIsUpdateStayStatusOpen] = useState(false)
 
+  const [isConfirmationOpen,setIsConfirmationOpen] = useState(false)
+  const [created,setCreated] = useState()
+
   async function fetchStays() {
     try {
       setLoading(true)
@@ -35,6 +39,24 @@ function page() {
       } else {
         toast.error(e.message)
       }
+    }
+  }
+
+  async function fetchDeleteStay() {
+    try {
+      setLoading(true)
+      toast.loading("Eliminando...")
+
+      await axios.delete("/api/stays/"+created)
+
+      toast.dismissAll()
+      setLoading(false)
+      fetchStays()
+      toast.success("Tipo de estancia eliminado exitosamente.")
+    } catch (e: any) {
+      setLoading(false)
+      toast.dismissAll()
+      toast.error(e.response?.data?.message ?? e.message)
     }
   }
 
@@ -81,7 +103,8 @@ function page() {
           </tbody>
         </table>
       </div>
-      <CreateStay open={isCreateStayOpen} setOpen={setIsCreateStayOpen} reload={fetchStays} />
+      <CreateStay open={isCreateStayOpen} setOpen={setIsCreateStayOpen} reload={fetchStays} setIsConfirmationOpen={setIsConfirmationOpen} setCreated={setCreated} />
+      <UndoCreate title={"Tipo de estancia creada exitosamente."} action={fetchDeleteStay} open={isConfirmationOpen} setOpen={setIsConfirmationOpen }/>
       {selectedStay && <>
         <UpdateStay open={isUpdateStayOpen} setOpen={setIsUpdateStayOpen} stay={selectedStay} reload={fetchStays} />
         <UpdateStayStatus open={isUpdateStayStatusOpen} setOpen={setIsUpdateStayStatusOpen} stay={selectedStay} reload={fetchStays} />

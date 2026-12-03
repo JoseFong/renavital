@@ -175,11 +175,11 @@ function page() {
                 doctorIds
             }
 
-            await axios.post("/api/codes",data)
+            const response = await axios.post("/api/codes",data)
 
-            toast.success("Código creado exitosamente.", { id: "1" })
             setLoading(false)
-            router.push("/admin/codigos")
+            toast.dismissAll()
+            router.push("/admin/codigos?success=true&created="+response.data.id)
         } catch (e: any) {
             setLoading(false)
             toast.error(e.response?.data?.message ?? e.message, { id: "1" })

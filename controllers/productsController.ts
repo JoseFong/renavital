@@ -1,3 +1,5 @@
+import { canBeDeleted } from "@/lib/canBeDeleted";
+import { getNowFongFormat } from "@/lib/formatDate";
 import prisma from "@/lib/prisma";
 
 /**
@@ -25,13 +27,15 @@ export async function getAllProducts() {
  */
 export async function deleteProduct(id: number) {
     //validar que el producto exista
-    const exists = await prisma.product.findFirst({
+    const product = await prisma.product.findFirst({
         where: {
             id: id
         }
     })
 
-    if (!exists) throw new Error("No se encontró el producto.")
+    if (!product) throw new Error("No se encontró el producto.")
+
+    if(!canBeDeleted(product.createdAt)) throw new Error("No se puede eliminar esta entidad.")
 
     //eliminar el producto
     await prisma.product.delete({
@@ -72,8 +76,6 @@ export async function updateProductStatus(id: number) {
  */
 export async function createProduct(data: any) {
     let exists
-
-    console.log(data)
     
     //validar que no exista otro producto con ese mismo nombre
     exists = await prisma.product.findFirst({
@@ -93,7 +95,7 @@ export async function createProduct(data: any) {
     }
 
     //crear producto
-    await prisma.product.create({
+    const product = await prisma.product.create({
         data: {
             name: data.name,
             equipment: data.equipment,
@@ -102,9 +104,12 @@ export async function createProduct(data: any) {
             active: true,
             productClassificationId: data.productClassificationId,
             taxRate: data.taxRate,
-            taxExempt: data.taxExempt
+            taxExempt: data.taxExempt,
+            createdAt: getNowFongFormat()
         }
     })
+
+    return product
 }
 
 /**

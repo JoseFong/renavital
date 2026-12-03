@@ -42,8 +42,8 @@ export async function POST(req:NextRequest){
     try{
         const data = await req.json()
 
-        await createProduct(data)
-        return NextResponse.json({status:200})
+        const product = await createProduct(data)
+        return NextResponse.json(product)
     }catch(e:any){
         return NextResponse.json({message:e.message},{status:500})
     }

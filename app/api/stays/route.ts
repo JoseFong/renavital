@@ -30,9 +30,11 @@ export async function POST(req: NextRequest) {
     try {
         const data = await req.json()
 
-        await createStay(data)
+        const stay = await createStay(data)
 
-        return NextResponse.json({ status: 200 })
+        console.log(stay)
+
+        return NextResponse.json(stay)
     } catch (e: any) {
         return NextResponse.json({ message: e.message }, { status: 500 })
     }

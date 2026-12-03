@@ -7,6 +7,7 @@ import axios from "axios"
 import { useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
 import NavBarConfig from "@/components/configurationsCot/NavBarConfig"
+import UndoCreate from "@/components/public/UndoCreate"
 
 function page() {
   const loaded = useRef(false)
@@ -19,6 +20,9 @@ function page() {
   const [isUpdateAnesthesiaStatusOpen, setIsUpdateAnesthesiaStatusOpen] = useState(false)
   const [isCreateAnesthesiaOpen, setIsCreateAnesthesiaOpen] = useState(false)
   const [isUpdateAnesthesiaOpen, setIsUpdateAnesthesiaOpen] = useState(false)
+
+  const [isConfirmationOpen,setIsConfirmationOpen] = useState(false)
+  const [created,setCreated] = useState()
 
   async function fetchAnesthesias() {
     try {
@@ -33,6 +37,23 @@ function page() {
       } else {
         toast.error(e.message)
       }
+    }
+  }
+
+  async function fetchUndoCreateAnesthesia() {
+    try {
+      setLoading(true)
+      toast.loading("Cargando...")
+
+      await axios.delete("/api/anesthesias/"+created)
+      
+      toast.dismissAll()
+      toast.success("Se deshizo la operación.")
+      fetchAnesthesias()
+      setLoading(false)
+    } catch (e: any) {
+      setLoading(false)
+      toast.error(e.response?.data?.message ?? e.message)
     }
   }
 
@@ -79,7 +100,8 @@ function page() {
           </tbody>
         </table>
       </div>
-      <CreateAnesthesia open={isCreateAnesthesiaOpen} setOpen={setIsCreateAnesthesiaOpen} reload={fetchAnesthesias} />
+      <UndoCreate title={"Tipo de anestesia creado exitosamente."} action={fetchUndoCreateAnesthesia} open={isConfirmationOpen} setOpen={setIsConfirmationOpen}/>
+      <CreateAnesthesia open={isCreateAnesthesiaOpen} setOpen={setIsCreateAnesthesiaOpen} reload={fetchAnesthesias} setIsConfirmationOpen={setIsConfirmationOpen} setCreated={setCreated} />
       {selectedAnesthesia && <>
         <UpdateAnesthesia open={isUpdateAnesthesiaOpen} an={selectedAnesthesia} setOpen={setIsUpdateAnesthesiaOpen} reload={fetchAnesthesias} />
         <UpdateAnesthesiaStatus open={isUpdateAnesthesiaStatusOpen} setOpen={setIsUpdateAnesthesiaStatusOpen} an={selectedAnesthesia} reload={fetchAnesthesias} />

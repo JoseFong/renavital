@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import codes from "@/lib/countryCodes.json"
 import toast from "react-hot-toast"
-import ConfirmCreateDoctor from "@/components/persons/medicos/ConfirmCreateDoctor"
 import { maxExchangeRate, minExchangeRate } from "@/lib/exchangeRates"
 
 function page() {
@@ -15,7 +14,7 @@ function page() {
 
     const loaded = useRef(false)
 
-    const [isConfirmOpen, setIsConfirmOpen] = useState(false)
+    const [loading,setLoading] = useState(false)
 
     const [specialties, setSpecialties] = useState<SpecialtyInfo[]>([])
 
@@ -131,8 +130,11 @@ function page() {
         }
     }
 
-    function proceed() {
+    async function fetchCreate() {
         try {
+            setLoading(true)
+            toast.loading("Creando...")  
+
             if (doctorInfo.firstName.trim() === "")
                 throw new Error("Ingrese el nombre del médico.")
 
@@ -176,10 +178,29 @@ function page() {
                     "Seleccione al menos una especialidad para el médico."
                 )
 
-            setIsConfirmOpen(true)
+            const data = {
+                ...doctorInfo,
+                secondLastName: doctorInfo.secondLastName || null,
+                curp: doctorInfo.curp || null,
+                rfc: doctorInfo.rfc || null,
+                email: doctorInfo.email || null,
+                secondaryPhone: doctorInfo.secondaryPhone || null,
+                country: doctorInfo.country || null,
+                state: doctorInfo.state || null,
+                city: doctorInfo.city || null,
+                address: doctorInfo.address || null,
+                observations: doctorInfo.observations || null,
+            }
 
+            const response = await axios.post("/api/doctors", data)
+
+            setLoading(false)
+            toast.dismissAll()
+            router.push("/admin/personas/medicos?success=true&created="+response.data.id)
         } catch (e: any) {
-            toast.error(e.message)
+            setLoading(false)
+            toast.dismissAll()
+            toast.error(e.response?.data?.message ?? e.message)
         }
     }
 
@@ -578,7 +599,7 @@ function page() {
                 </div>
 
                 <button
-                    onClick={proceed}
+                    onClick={fetchCreate}
                     className="underline cursor-pointer"
                 >
                     Registrar
@@ -593,14 +614,6 @@ function page() {
                     Regresar
                 </button>
             </div>
-
-            {doctorInfo && (
-                <ConfirmCreateDoctor
-                    open={isConfirmOpen}
-                    setOpen={setIsConfirmOpen}
-                    doctorInfo={doctorInfo}
-                />
-            )}
         </>
     )
 }

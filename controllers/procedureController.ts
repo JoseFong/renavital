@@ -1,3 +1,4 @@
+import { getNowFongFormat } from "@/lib/formatDate";
 import prisma from "@/lib/prisma";
 
 /**
@@ -18,7 +19,7 @@ export async function createProcedure(data:any){
     //validar que no exista otro tipo de procedimiento con ese mismo nombre
     let exists = await prisma.procedure.findFirst({
         where: { 
-            name: data.name
+            name: data.name,
         }
     })
     if(exists) throw new Error("Ya existe otro tipo de procedimiento con ese mismo nombre.")
@@ -39,12 +40,13 @@ export async function createProcedure(data:any){
     if(exists) throw new Error("Ya existe otro tipo de procedimiento con esa abreviación.")
 
     //creacion de procedimiento
-    await prisma.procedure.create({
+    return await prisma.procedure.create({
         data: {
             name: data.name,
             code: data.code,
             active: true,
-            shortForm: data.shortForm
+            shortForm: data.shortForm,
+            createdAt: getNowFongFormat()
         }
     })
 }
@@ -127,6 +129,24 @@ export async function getActiveProcedures(){
     return await prisma.procedure.findMany({
         where: {
             active: true
+        }
+    })
+}
+
+export async function deleteProcedure(id:number){
+    const procedure = await prisma.procedure.findFirst({
+        where: {
+            id: id
+        }
+    })
+    if(!procedure) throw new Error("No se encontró el tipo de procedimiento.")
+
+    const diff = ((new Date()).getTime() - (new Date(procedure.createdAt)).getTime()) / 1000
+    if(diff>15) throw new Error("No se puede eliminar esta entidad.")
+    
+    await prisma.procedure.delete({
+        where: {
+            id: id
         }
     })
 }

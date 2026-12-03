@@ -3,7 +3,19 @@ import axios from "axios"
 import { useState } from "react"
 import toast from "react-hot-toast"
 
-function CreateSpecialty({ open, setOpen, reload }: { open: any, setOpen: any, reload: any }) {
+function CreateSpecialty({
+    open,
+    setOpen,
+    reload,
+    setIsConfirmationOpen,
+    setCreated
+}: {
+    open: any,
+    setOpen: any,
+    reload: any, 
+    setIsConfirmationOpen: any,
+    setCreated:any
+}) {
     const [name, setName] = useState("")
 
     const [loading,setLoading] = useState(false)
@@ -11,6 +23,7 @@ function CreateSpecialty({ open, setOpen, reload }: { open: any, setOpen: any, r
     async function fetchCreate() {
         try {
             setLoading(true)
+            toast.loading("Creando...")
 
             if(name.trim()==="") throw new Error("Ingrese el nombre de la especialidad.")
             
@@ -18,20 +31,19 @@ function CreateSpecialty({ open, setOpen, reload }: { open: any, setOpen: any, r
                 name: name.trim()
             }
 
-            await axios.post("/api/specialties",data)
+            const response = await axios.post("/api/specialties",data)
 
-            toast.success("Especialidad registrada exitosamente.")
+            toast.dismissAll()
+            setIsConfirmationOpen(true)
+            setCreated(response.data.id)
             reload()
             setOpen(false)
 
             setLoading(false)
         } catch (e: any) {
             setLoading(false)
-            if (e.response && e.response.data && e.response.data.message) {
-                toast.error(e.response.data.message)
-            } else {
-                toast.error(e.message)
-            }
+            toast.dismissAll()
+            toast.error(e.response?.data?.message ?? e.message)
         }
     }
 

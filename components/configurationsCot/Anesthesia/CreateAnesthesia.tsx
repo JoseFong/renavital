@@ -4,7 +4,19 @@ import axios from "axios"
 import { useState } from "react"
 import toast from "react-hot-toast"
 
-function CreateAnesthesia({ open, setOpen, reload }: { open: any, setOpen: any, reload: () => void }) {
+function CreateAnesthesia({
+    open,
+    setOpen,
+    reload,
+    setIsConfirmationOpen,
+    setCreated
+}: {
+    open: any,
+    setOpen: any,
+    reload: () => void 
+    setIsConfirmationOpen: any,
+    setCreated: any
+}) {
     const [code, setCode] = useState("")
     const [name, setName] = useState("")
     const [shortForm,setShortForm] = useState("")
@@ -20,6 +32,7 @@ function CreateAnesthesia({ open, setOpen, reload }: { open: any, setOpen: any, 
     async function fetchCreate() {
         try {
             setLoading(true)
+            toast.loading("Cargando...")
 
             if(code.trim()==="" || name.trim()==="" || shortForm.trim()==="") throw new Error("Complete todos los campos.")
             
@@ -29,19 +42,19 @@ function CreateAnesthesia({ open, setOpen, reload }: { open: any, setOpen: any, 
                 shortForm: shortForm.trim()
             }
 
-            await axios.post("/api/anesthesias",data)
-            toast.success("Tipo de anestesia creado exitosamente.")
+            const response = await axios.post("/api/anesthesias",data)
+
+            toast.dismissAll()
+            setIsConfirmationOpen(true)
+            setCreated(response.data.id)
             reload()
             setLoading(false)
             reset()
             setOpen(false)
         } catch (e: any) {
             setLoading(false)
-            if (e.response && e.response.data && e.response.data.message) {
-                toast.error(e.response.data.message)
-            } else {
-                toast.error(e.message)
-            }
+            toast.dismissAll()
+            toast.error(e.response?.data?.message ?? e.message)
         }
     }
 

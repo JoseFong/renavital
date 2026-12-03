@@ -4,7 +4,19 @@ import axios from "axios"
 import { useState } from "react"
 import toast from "react-hot-toast"
 
-function CreateStay({ open, setOpen, reload }: { open: any, setOpen: any, reload: () => void }) {
+function CreateStay({
+    open,
+    setOpen,
+    reload,
+    setIsConfirmationOpen,
+    setCreated
+}: { 
+    open: any,
+    setOpen: any,
+    reload: () => void,
+    setIsConfirmationOpen: any,
+    setCreated: any
+}) {
     const initialStay = {
         name: "",
         code: "",
@@ -35,12 +47,13 @@ function CreateStay({ open, setOpen, reload }: { open: any, setOpen: any, reload
                 shortForm: newStay.shortForm.trim()
             }
 
-            await axios.post("/api/stays",data)
+            const response = await axios.post("/api/stays",data)
 
             reset()
             reload()
             setLoading(false)
-            toast.success("Tipo de estancia creada exitosamente.")
+            setCreated(response.data.id)
+            setIsConfirmationOpen(true)
             setOpen(false)
         } catch (e: any) {
             setLoading(false)

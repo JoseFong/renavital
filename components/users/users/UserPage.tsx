@@ -1,10 +1,11 @@
 "use client"
+import UndoCreate from "@/components/public/UndoCreate"
 import UserNavBar from "@/components/users/UserNavBar"
 import UpdateUserStatus from "@/components/users/users/UpdateUserStatus"
 import UserActivationLink from "@/components/users/users/UserActivationLink"
 import { UserInfo } from "@/lib/types"
 import axios from "axios"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useReducer, useRef, useState } from "react"
 import toast from "react-hot-toast"
 
@@ -13,11 +14,19 @@ function UserPage() {
 
   const loaded = useRef(false)
 
+  const [loading, setLoading] = useState(false)
+
+  const searchParams = useSearchParams()
+  const success = searchParams.get("success")
+  const created = searchParams.get("created")
+
   const [users, setUsers] = useState<UserInfo[]>([])
 
   const [selectedUser, setSelectedUser] = useState<UserInfo>()
   const [isStatusOpen, setIsStatusOpen] = useState(false)
   const [isActivationLinkOpen, setIsActivationLinkOpen] = useState(false)
+
+  const [isConfirmationOpen, setIsConfirmationOpen] = useState(false)
 
   async function fetchUsers() {
     try {
@@ -28,9 +37,30 @@ function UserPage() {
     }
   }
 
+  async function fetchDeleteUser() {
+    try {
+      setLoading(true)
+      toast.loading("Eliminando...")
+
+      await axios.delete("/api/users/" + created)
+
+      setLoading(false)
+      toast.dismissAll()
+      toast.success("Usuario eliminado exitosamente.")
+      fetchUsers()
+    } catch (e: any) {
+      setLoading(false)
+      toast.dismissAll()
+      toast.error(e.response?.data?.message ?? e.message)
+    }
+  }
+
   useEffect(() => {
     if (loaded.current) return
     fetchUsers()
+    if (success === "true" && created) {
+      setIsConfirmationOpen(true)
+    }
     loaded.current = true
   }, [])
 
@@ -82,10 +112,11 @@ function UserPage() {
           </tbody>
         </table>
       </div>
+      <UndoCreate title={"Usuario registrado exitosamente."} action={fetchDeleteUser} open={isConfirmationOpen} setOpen={setIsConfirmationOpen}/>
       {selectedUser &&
         <>
           <UpdateUserStatus open={isStatusOpen} setOpen={setIsStatusOpen} user={selectedUser} reload={fetchUsers} />
-          <UserActivationLink open={isActivationLinkOpen} setOpen={setIsActivationLinkOpen} user={selectedUser}/>
+          <UserActivationLink open={isActivationLinkOpen} setOpen={setIsActivationLinkOpen} user={selectedUser} />
         </>
       }
     </>

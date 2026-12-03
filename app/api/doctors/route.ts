@@ -5,9 +5,9 @@ export async function POST(req:NextRequest){
     try{
         const data = await req.json()
 
-        await createDoctor(data)
+        const doctor = await createDoctor(data)
 
-        return NextResponse.json({status:200})
+        return NextResponse.json(doctor)
     }catch(e:any){
         console.log(e.message)
         return NextResponse.json({message:e.message},{status:200})

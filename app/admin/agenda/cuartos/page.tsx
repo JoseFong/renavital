@@ -1,5 +1,6 @@
 "use client"
 import { Room } from "@/app/generated/prisma/client"
+import UndoCreate from "@/components/public/UndoCreate"
 import CreateRoomModal from "@/components/rooms/CreateRoomModal"
 import UpdateRoomModal from "@/components/rooms/UpdateRoomModal"
 import UpdateRoomStatusModal from "@/components/rooms/UpdateRoomStatus"
@@ -11,6 +12,8 @@ import toast from "react-hot-toast"
 function page() {
   const loaded = useRef(false)
 
+  const [loading,setLoading] = useState(false)
+
   const [rooms, setRooms] = useState<Room[]>([])
 
   const [selectedRoom, setSelectedRoom] = useState<Room>()
@@ -18,11 +21,32 @@ function page() {
   const [isUpdateRoomOpen, setIsUpdateRoomOpen] = useState(false)
   const [isUpdateRoomStatusOpen, setIsUpdateRoomStatusOpen] = useState(false)
 
+  const [isConfirmationOpen,setIsConfirmationOpen] = useState(false)
+  const [created,setCreated] = useState()
+
   async function fetchRooms() {
     try {
       const response = await axios.get("/api/rooms")
       setRooms(response.data)
     } catch (e: any) {
+      toast.error(e.response?.data?.message ?? e.message)
+    }
+  }
+
+  async function fetchDeleteRoom() {
+    try {
+      setLoading(true)
+      toast.loading("Eliminando...")
+
+      await axios.delete("/api/rooms/"+created)
+      
+      toast.dismissAll()
+      toast.success("Cuarto eliminado exitosamente...")
+      fetchRooms()
+      setLoading(false)
+    } catch (e: any) {
+      setLoading(false)
+      toast.dismissAll()
       toast.error(e.response?.data?.message ?? e.message)
     }
   }
@@ -66,7 +90,8 @@ function page() {
           </tbody>
         </table>
       </div>
-      <CreateRoomModal open={isCreateRoomOpen} setOpen={setIsCreateRoomOpen} reload={fetchRooms} />
+      <UndoCreate title={"Cuarto creado exitosamente."} action={fetchDeleteRoom} open={isConfirmationOpen} setOpen={setIsConfirmationOpen}/>
+      <CreateRoomModal open={isCreateRoomOpen} setOpen={setIsCreateRoomOpen} reload={fetchRooms} setIsConfirmationOpen={setIsConfirmationOpen} setCreated={setCreated} />
       {selectedRoom &&
         <>
           <UpdateRoomModal open={isUpdateRoomOpen} setOpen={setIsUpdateRoomOpen} reload={fetchRooms} roomObj={selectedRoom} />

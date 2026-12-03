@@ -1,4 +1,6 @@
+import { canBeDeleted } from "@/lib/canBeDeleted";
 import { createRandomCode } from "@/lib/createCode";
+import { getNowFongFormat } from "@/lib/formatDate";
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 
@@ -46,7 +48,7 @@ export async function createUser(data: any) {
     }while(exists)
     
 
-    await prisma.user.create({
+    const createdUser = await prisma.user.create({
         data: {
             username: data.username,
             email: data.email,
@@ -57,9 +59,12 @@ export async function createUser(data: any) {
             active: true,
             pendingPasswordSetup: true,
             code: code,
-            passwordHash: "PENDING"
+            passwordHash: "PENDING",
+            createdAt: getNowFongFormat()
         }
     })
+
+    return createdUser
 }
 
 export async function getUserById(id:number) {
@@ -216,6 +221,23 @@ export async function activateAccount(password:string,code:string){
             passwordHash: hashed,
             active: true,
             pendingPasswordSetup: false
+        }
+    })
+}
+
+export async function deleteUser(id:number){
+    const user = await prisma.user.findFirst({
+        where: {
+            id: id
+        }
+    })
+    if(!user) throw new Error("No se encontró al usuario.")
+
+    if(!canBeDeleted(user.createdAt)) throw new Error("No se puede eliminar esta entidad.")
+
+    await prisma.user.delete({
+        where: {
+            id: id
         }
     })
 }

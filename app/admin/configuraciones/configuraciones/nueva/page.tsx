@@ -3,10 +3,13 @@ import { Anesthesia, Category, Procedure, Stay } from "@/app/generated/prisma/cl
 import NavBarCatalogue from "@/components/catalogue/NavBarCatalogue"
 import NavBarConfig from "@/components/configurationsCot/NavBarConfig"
 import axios from "axios"
+import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import toast from "react-hot-toast"
 
 function page() {
+    const router = useRouter()
+
     const [loading,setLoading] = useState(false)
 
     const [procedures, setProcedures] = useState<Procedure[]>([])
@@ -127,10 +130,10 @@ function page() {
                 selectedCategories: selectedCategories
             }
 
-            await axios.post("/api/configurations",data)
+            const response = await axios.post("/api/configurations",data)
 
             setLoading(false)
-            toast.success("Configuración guardada exitosamente.")
+            router.push("/admin/configuraciones/configuraciones?success=true&created="+response.data.id)
             reset()
         } catch (e: any) {
             setLoading(false)

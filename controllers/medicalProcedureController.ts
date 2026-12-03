@@ -1,3 +1,5 @@
+import { canBeDeleted } from "@/lib/canBeDeleted";
+import { getNowFongFormat } from "@/lib/formatDate";
 import prisma from "@/lib/prisma";
 
 export async function getAllMedicalProcedures() {
@@ -31,7 +33,7 @@ export async function getAllMedicalProcedures() {
 }
 
 export async function createMedicalProcedure(data: any) {
-    console.log(data)
+    //console.log(data)
 
     let exists = await prisma.medicalProcedure.findFirst({
         where: {
@@ -52,7 +54,8 @@ export async function createMedicalProcedure(data: any) {
             code: data.code,
             name: data.name,
             active: true,
-            defaultConfigurationId: data.defaultConfigurationId
+            defaultConfigurationId: data.defaultConfigurationId,
+            createdAt: getNowFongFormat()
         }
     })
 
@@ -60,10 +63,13 @@ export async function createMedicalProcedure(data: any) {
         await prisma.medicalProcedureConfiguration.createMany({
             data: data.configurationIds.map((ci: number) => ({
                 configurationId: ci,
-                medicalProcedureId: created.id
+                medicalProcedureId: created.id,
+                createdAt: getNowFongFormat()
             }))
         })
     }
+
+    return created
 }
 
 export async function updateMedicalProcedure(id: number, data: any) {
@@ -283,4 +289,21 @@ export async function getMedicalProceduresFromManySpecialties(specialtyIds: numb
     })
 
     return medicalProcedures
+}
+
+export async function deleteMedicalProcedure(id:number){
+    const medicalProcedure = await prisma.medicalProcedure.findFirst({
+        where: {
+            id: id
+        }
+    })
+    if(!medicalProcedure) throw new Error("No se encontró el procedimiento médico.")
+
+    if(!canBeDeleted(medicalProcedure.createdAt)) throw new Error("No se puede eliminar esta entidad.")
+
+    await prisma.medicalProcedure.delete({
+        where:{
+            id: id
+        }
+    })
 }

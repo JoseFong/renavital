@@ -1,4 +1,4 @@
-import { getDoctorFromId, updateDoctor } from "@/controllers/doctorController"
+import { deleteDoctor, getDoctorFromId, toggleDoctorStatus, updateDoctor } from "@/controllers/doctorController"
 import { NextRequest, NextResponse } from "next/server"
 
 export async function GET(req:NextRequest,{params}:{params:Promise<{id:string}>}){
@@ -11,7 +11,7 @@ export async function GET(req:NextRequest,{params}:{params:Promise<{id:string}>}
         return NextResponse.json(doctor)
     }catch(e:any){
         console.log(e.message)
-        return NextResponse.json({message:e.message},{status:200})
+        return NextResponse.json({message:e.message},{status:500})
     }
 }
 
@@ -24,9 +24,37 @@ export async function PATCH(req:NextRequest,{params}:{params:Promise<{id:string}
 
         await updateDoctor(idNum,data)
 
-        return NextResponse.json({status:200})
+        return NextResponse.json({status:500})
     }catch(e:any){
         console.log(e.message)
         return NextResponse.json({message:e.message},{status:200})
+    }
+}
+
+export async function PUT(req:NextRequest,{params}:{params:Promise<{id:string}>}){
+    try{
+        const {id} = await params
+        const idNum = Number(id)
+        
+        await toggleDoctorStatus(idNum)
+
+        return NextResponse.json({status:500})
+    }catch(e:any){
+        console.log(e.message)
+        return NextResponse.json({message:e.message},{status:200})
+    }
+}
+
+export async function DELETE(req:NextRequest,{params}:{params:Promise<{id:string}>}){
+    try{
+        const {id} = await params
+        const idNum = Number(id)
+        
+        await deleteDoctor(idNum)
+
+        return NextResponse.json({status:200})
+    }catch(e:any){
+        console.log(e.message)
+        return NextResponse.json({message:e.message},{status:500})
     }
 }

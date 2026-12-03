@@ -1,3 +1,5 @@
+import { canBeDeleted } from "@/lib/canBeDeleted";
+import { getNowFongFormat } from "@/lib/formatDate";
 import prisma from "@/lib/prisma";
 
 export async function createDoctor(data: any) {
@@ -98,6 +100,8 @@ export async function createDoctor(data: any) {
 
             registeredAt: dateString,
 
+            createdAt: getNowFongFormat(),
+
             defaultExchangeRate: Number(data.defaultExchangeRate)
         }
     })
@@ -108,6 +112,8 @@ export async function createDoctor(data: any) {
             specialtyId: si
         }))
     })
+
+    return doctor
 }
 
 export async function getAllDoctors() {
@@ -296,5 +302,43 @@ export async function updateDoctor(id:number,data:any){
             doctorId: id,
             specialtyId: si
         }))
+    })
+}
+
+export async function toggleDoctorStatus(id:number){
+    const doctor = await prisma.doctor.findFirst({
+        where: {
+            id: id
+        }
+    })
+    if(!doctor) throw new Error("No se encontró el médico.")
+
+    await prisma.doctor.update({
+        where: {
+            id: id
+        },
+        data: {
+            active: !doctor.active
+        }
+    })
+}
+
+export async function deleteDoctor(id:number){
+    const doctor = await prisma.doctor.findFirst({
+        where: {
+            id: id
+        }
+    })
+
+    //console.log(doctor)
+
+    if(!doctor) throw new Error("No se encontró al médico.")
+
+    if(!canBeDeleted(doctor.createdAt)) throw new Error("No se puede eliminar esta entidad.")
+
+    await prisma.doctor.delete({
+        where: {
+            id: id
+        }
     })
 }

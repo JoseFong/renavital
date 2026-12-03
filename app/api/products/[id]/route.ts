@@ -12,6 +12,7 @@ export async function DELETE(req:NextRequest,{params}:{params:Promise<{id:string
         const idNum = Number(id)
 
         await deleteProduct(idNum)
+        
         return NextResponse.json({status:200})
     }catch(e:any){
         return NextResponse.json({message:e.message},{status:500})
