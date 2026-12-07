@@ -2,6 +2,7 @@ import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { randomBytes } from "crypto";
 import { cookies } from "next/headers";
+import { permissionPages } from "@/lib/permissions";
 
 export async function login(data: any) {
     let user = await prisma.user.findFirst({
@@ -14,6 +15,9 @@ export async function login(data: any) {
                     email: data.username
                 }
             ]
+        },
+        include: {
+            userRole: true
         }
     })
     if (!user) {
@@ -55,6 +59,15 @@ export async function login(data: any) {
         path: "/",
         expires: expiresAt
     })
+
+    const filteredPermissions = user.userRole?.permissions.filter((p)=>p.includes(".Read"))
+    if(!filteredPermissions) return null
+    const parts = filteredPermissions[0].split(".")
+    const entity = parts[0]
+
+    const permissionPage = permissionPages.find((pp)=>pp.permission===entity)
+    if(!permissionPage) return null
+    return permissionPage.page
 }
 
 export async function logout(){

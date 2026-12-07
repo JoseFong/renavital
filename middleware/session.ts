@@ -2,7 +2,7 @@ import { deactivateSession, getSessionByToken } from "@/controllers/sessionContr
 import { AuthenticatedUser } from "@/lib/types";
 import { cookies } from "next/headers";
 
-export async function getUserSession() {
+export async function getUserSession(permission:string) {
     const cookieStore = await cookies()
     const cookie = cookieStore.get("sessionTokenRV")
     if (!cookie) return null
@@ -19,6 +19,8 @@ export async function getUserSession() {
         await deactivateSession(session.id)
         return null
     }
+
+    if(!session.user.userRole.permissions.includes(permission)) return null
 
     const authenticatedUser: AuthenticatedUser = {
         id: session.user.id,

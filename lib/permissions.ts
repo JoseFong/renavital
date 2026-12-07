@@ -519,3 +519,66 @@ export const actionDictionary = [
         name: "Administrar Personas"
     }
 ]
+
+export const permissionPages = [
+    {
+        permission: "Procedures",
+        page: "/admin/configuraciones/procedimientos"
+    },
+    {
+        permission: "Anesthesias",
+        page: "/admin/configuraciones/anestesia"
+    },
+    {
+        permission: "Stays",
+        page: "/admin/configuraciones/estancia"
+    },
+    {
+        permission: "Configurations",
+        page: "/admin/configuraciones/configuraciones"
+    },
+    {
+        permission: "Products",
+        page: "/admin/catalogo/clasificaciones"
+    },
+    {
+        permission: "Classifications",
+        page: "/admin/catalogo/clasificaciones"
+    },
+    {
+        permission: "Categories",
+        page: "/admin/catalogo/conceptos"
+    },
+    {
+        permission: "MedicalProcedures",
+        page: "/admin/catalogo/procedimientos"
+    },
+    {
+        permission: "Patients",
+        page: "/admin/personas/pacientes"
+    },
+    {
+        permission: "Doctors",
+        page: "/admin/personas/medicos"
+    },
+    {
+        permission: "Specialties",
+        page: "/admin/personas/especialidades"
+    },
+    {
+        permission: "Codes",
+        page: "/admin/codigos"
+    },
+    {
+        permission: "Rooms",
+        page: "/admin/agenda/cuartos"
+    },
+    {
+        permission: "Events",
+        page: "/admin/agenda/calendario"
+    },
+    {
+        permission: "",
+        page: ""
+    }
+]

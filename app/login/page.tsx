@@ -1,7 +1,7 @@
 "use client"
 
 import axios from "axios"
-import { useParams, useRouter, useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
 import toast from "react-hot-toast"
 
@@ -30,12 +30,15 @@ function page() {
                 password: password.trim()
             }
 
-            await axios.post("/api/login",data)
+            const response = await axios.post("/api/login",data)
 
             setLoading(false)
             toast.success("Inicio de sesión exitoso",{id:"1"})
             if(nextPage){
                 router.push(nextPage)
+            }
+            if(response.data){
+                router.push(response.data)
             }
         }catch(e:any){
             setLoading(false)

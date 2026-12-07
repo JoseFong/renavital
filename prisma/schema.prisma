@@ -207,8 +207,10 @@ model Patient {
   civilState String?
   language   String?
 
-  canQuote Boolean
-  code     String
+  canQuote           Boolean
+  code               String
+  quoteCodeResetLife Int
+  lastCodeReset      String
 
   createdAt String @default("2026-11-30T09:00:00")
 
@@ -354,8 +356,8 @@ model MedicalProcedureConfiguration {
 
   createdAt String @default("2026-11-30T09:00:00")
 
-  medicalProcedure MedicalProcedure @relation(fields: [medicalProcedureId], references: [id],onDelete: Cascade)
-  configuration    Configuration    @relation(fields: [configurationId], references: [id],onDelete: Cascade)
+  medicalProcedure MedicalProcedure @relation(fields: [medicalProcedureId], references: [id], onDelete: Cascade)
+  configuration    Configuration    @relation(fields: [configurationId], references: [id], onDelete: Cascade)
 }
 
 model MedicalProcedureSpecialty {
@@ -365,8 +367,8 @@ model MedicalProcedureSpecialty {
 
   createdAt String @default("2026-11-30T09:00:00")
 
-  medicalProcedure MedicalProcedure @relation(fields: [medicalProcedureId], references: [id],onDelete: Cascade)
-  specialty        Specialty        @relation(fields: [specialtyId], references: [id],onDelete: Cascade)
+  medicalProcedure MedicalProcedure @relation(fields: [medicalProcedureId], references: [id], onDelete: Cascade)
+  specialty        Specialty        @relation(fields: [specialtyId], references: [id], onDelete: Cascade)
 }
 
 ///////////////////////////////////
@@ -376,12 +378,16 @@ model MedicalProcedureSpecialty {
 model User {
   id           Int    @id @default(autoincrement())
   email        String @unique
+  countryCode  String
+  phone        String
   passwordHash String
   doctorId     Int?   @unique
   userRoleId   Int?
   username     String @unique
 
-  code String?
+  code                  String?
+  passwordResetCodeLife Int
+  lastPasswordReset     String
 
   active               Boolean
   pendingPasswordSetup Boolean

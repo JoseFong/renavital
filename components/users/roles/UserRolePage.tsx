@@ -1,6 +1,5 @@
 "use client"
 import DeleteUserRole from "@/components/users/roles/DeleteUserRole"
-import UpdateUserRole from "@/components/users/roles/UpdateUserRole"
 import UserNavBar from "@/components/users/UserNavBar"
 import { UserRoleInfo } from "@/lib/types"
 import axios from "axios"
@@ -15,7 +14,6 @@ function UserRolePage() {
 
     const [userRoles, setUserRoles] = useState<UserRoleInfo[]>([])
 
-    const [isUpdateOpen, setIsUpdateOpen] = useState(false)
     const [selectedRole, setSelectedRole] = useState<any>()
     const [isDeleteOpen, setIsDeleteOpen] = useState(false)
 
@@ -47,7 +45,6 @@ function UserRolePage() {
                         <tr>
                             <th className="border p-1">Rol</th>
                             <th className="border p-1">Usuarios</th>
-                            <th className="border p-1">Permisos</th>
                             <th className="border p-1">Acciones</th>
                         </tr>
                     </thead>
@@ -59,12 +56,9 @@ function UserRolePage() {
                                     <button onClick={() => router.push("/admin/usuarios/roles/" + ur.id + "/usuarios")} className="underline cursor-pointer">Gestionar usuarios ({ur.users.length})</button>
                                 </td>
                                 <td className="border p-1">
-                                    <button onClick={() => router.push("/admin/usuarios/roles/" + ur.id + "/permisos")} className="underline cursor-pointer">Gestionar permisos ({ur.permissions.length})</button>
-                                </td>
-                                <td className="border p-1">
-                                    <button disabled={ur.id===4} onClick={() => { setSelectedRole(ur); setIsUpdateOpen(true) }} className="underline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50">Editar</button>
-                                    {" "}
-                                    <button disabled={ur.id===4} onClick={()=>{setSelectedRole(ur); setIsDeleteOpen(true)}} className="underline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50">Eliminar</button>
+                                    <button disabled={ur.id===8} onClick={()=>router.push("/admin/usuarios/roles/"+ur.id+"/editar")} className="underline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50">Editar</button>
+                                    {" · "}
+                                    <button disabled={ur.id===8} onClick={()=>{setSelectedRole(ur); setIsDeleteOpen(true)}} className="underline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50">Eliminar</button>
                                 </td>
                             </tr>
                         ))}
@@ -73,7 +67,6 @@ function UserRolePage() {
             </div>
             {selectedRole &&
                 <>
-                    <UpdateUserRole open={isUpdateOpen} setOpen={setIsUpdateOpen} reload={fetchUserRoles} role={selectedRole} />
                     <DeleteUserRole open={isDeleteOpen} setOpen={setIsDeleteOpen} userRole={selectedRole} reload={fetchUserRoles} />
                 </>
             }

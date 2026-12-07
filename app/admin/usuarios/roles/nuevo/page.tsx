@@ -2,11 +2,12 @@
 import UserNavBar from '@/components/users/UserNavBar'
 import { ArrowLeft, ChevronRight, LucideIcon } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import React, { ReactNode, useState } from 'react'
+import React, { ReactNode, useEffect, useState } from 'react'
 import { permissions } from '@/lib/permissions'
 import { actionDictionary } from '@/lib/permissions'
 import toast from 'react-hot-toast'
 import axios from 'axios'
+import { UserRole } from '@/app/generated/prisma/client'
 
 function page() {
     const router = useRouter()
@@ -15,9 +16,15 @@ function page() {
 
     const [selectedPermissions, setSelectedPermissions] = useState<string[]>([])
 
-    const [showingCategories,setShowingCategories] = useState<string[]>([])
+    const [showingCategories, setShowingCategories] = useState<string[]>([])
 
-    const [name,setName] = useState("")
+    const [userRoles, setUserRoles] = useState<UserRole[]>([])
+
+    const [name, setName] = useState("")
+
+    const [selectedTemplate, setSelectedTemplate] = useState<number>(-1)
+
+    const [showTemplates,setShowTemplates] = useState(false)
 
     function getActionName(action: string) {
         const found = actionDictionary.find((ad) => ad.action === action)
@@ -125,47 +132,76 @@ function page() {
         return count
     }
 
-    function toggleShowCategory(cat:string){
+    function toggleShowCategory(cat: string) {
         let aux = [...showingCategories]
 
-        if(aux.includes(cat)){
-            aux = aux.filter((a)=>a!==cat)
-        }else{
+        if (aux.includes(cat)) {
+            aux = aux.filter((a) => a !== cat)
+        } else {
             aux.push(cat)
         }
 
         setShowingCategories(aux)
     }
 
-    function handleBlur(){
+    function handleBlur() {
         setName(name.toUpperCase().trim())
     }
 
-    async function fetchCreate(){
-        try{
+    async function fetchCreate() {
+        try {
             setLoading(true)
             toast.loading("Creando...")
 
-            if(name.trim()==="") throw new Error("Ingrese un nombre para el rol de usuario.")
+            if (name.trim() === "") throw new Error("Ingrese un nombre para el rol de usuario.")
 
             const permissions = getFinalList()
-            if(permissions.length===0) throw new Error("Seleccione al menos un permiso para el rol de usuario.")
+            if (permissions.length === 0) throw new Error("Seleccione al menos un permiso para el rol de usuario.")
 
             const data = {
                 name,
-                permissions 
+                permissions
             }
 
-            await axios.post("/api/userRoles",data)
+            await axios.post("/api/userRoles", data)
 
             setLoading(false)
             toast.dismissAll()
             toast.success("Rol de usuario creado exitosamente.")
             router.push("/admin/usuarios/roles")
-        }catch(e:any){
+        } catch (e: any) {
             setLoading(false)
             toast.dismissAll()
             toast.error(e.response?.data?.message ?? e.message)
+        }
+    }
+
+    async function fetchRoles() {
+        try {
+            setLoading(true)
+
+            const response = await axios.get("/api/userRoles")
+            setUserRoles(response.data)
+
+            setLoading(false)
+        } catch (e: any) {
+            setLoading(false)
+            toast.dismissAll()
+            toast.error(e.response?.data?.message ?? e.message)
+        }
+    }
+
+    useEffect(() => {
+        fetchRoles()
+    }, [])
+
+    function selectTemplate(userRole: UserRole) {
+        if (selectedTemplate === userRole.id) {
+            setSelectedTemplate(-1)
+            setSelectedPermissions([])
+        } else {
+            setSelectedTemplate(userRole.id)
+            setSelectedPermissions(userRole.permissions)
         }
     }
 
@@ -181,28 +217,46 @@ function page() {
                 </div>
 
                 <label className='font-bold mt-2'>Nombre</label>
-                <input value={name} onChange={(e)=>setName(e.target.value)} onBlur={handleBlur} className='border p-1 rounded-md' placeholder='Nombre'/>
+                <input value={name} onChange={(e) => setName(e.target.value)} onBlur={handleBlur} className='border p-1 rounded-md' placeholder='Nombre' />
 
-                <div className='border p-4 rounded-md border-zinc-300 flex flex-col gap-1 mt-4'>
-                    
+                <button onClick={()=>setShowTemplates(!showTemplates)} className='flex flex-row gap-2 mt-3 items-center cursor-pointer'>
+                    <p className='font-bold'>Usar rol como plantilla</p>
+                    <ChevronRight className={`${showTemplates && "rotate-90"} transition-all duration-300`}/>
+                </button>
+
+                <div className={`${showTemplates ?  "max-h-250 pointer-events-auto" : " max-h-0 pointer-events-none"} overflow-hidden transition-all duration-300 grid grid-cols-7`}>
+                    {userRoles.map((ur) => (
+                        <button
+                            onClick={() => selectTemplate(ur)}
+                            key={ur.id}
+                            className={`${selectedTemplate === ur.id ? "bg-green-500 hover:bg-green-600 text-white" : "bg-zinc-200 hover:bg-zinc-100"} transition-all py-1 px-2 rounded-md cursor-pointer `}
+                        >
+                            {ur.name}
+                        </button>
+                    ))}
+                </div>
+
+                <p className='mt-3'>{getFinalList().length} permiso(s) seleccionados.</p>
+                <div className='border p-4 rounded-md border-zinc-300 flex flex-col gap-1'>
+
                     {permissions.map((cat, index) => {
                         const Icon = cat.icon
 
                         return (
                             <div key={cat.category} className={`flex flex-col gap-5 w-full ${index !== permissions.length - 1 && "border-b border-zinc-300"} ${index !== 0 && "pt-3"} `}>
 
-                                <button onClick={()=>toggleShowCategory(cat.category)} className={`flex flex-col gap-3 cursor-pointer w-full`}>
+                                <button onClick={() => toggleShowCategory(cat.category)} className={`flex flex-col gap-3 cursor-pointer w-full`}>
                                     <div className='flex flex-row justify-between'>
                                         <div className='flex flex-row gap-2 items-center'>
                                             <Icon />
                                             <p className='font-bold text-lg'>{cat.category}</p>
-                                            <ChevronRight className={`transition-all duration-300 ${showingCategories.includes(cat.category) && "rotate-90"}`}/>
+                                            <ChevronRight className={`transition-all duration-300 ${showingCategories.includes(cat.category) && "rotate-90"}`} />
                                         </div>
                                         <p>{getCategoryCount(cat.category)} de {cat.entities.length} entidades</p>
                                     </div>
                                 </button>
 
-                                <div 
+                                <div
                                     className={`
                                         flex flex-col gap-4 overflow-hidden transition-all duration-300
                                         ${showingCategories.includes(cat.category) ? "pointer-events-auto max-h-[1000px] mb-3" : "max-h-0 pointer-events-none"}
@@ -219,7 +273,7 @@ function page() {
                                                         <EntityIcon />
                                                         <p>{ent.name}</p>
                                                     </div>
-                                                    <p className={`py-px px-2 rounded-md text-sm ${Number(getActionCount(cat.category,ent.entity)) > 0 ? "bg-green-500 text-white" : "bg-zinc-200"}`}>
+                                                    <p className={`py-px px-2 rounded-md text-sm ${Number(getActionCount(cat.category, ent.entity)) > 0 ? "bg-green-500 text-white" : "bg-zinc-200"}`}>
                                                         {getActionCount(cat.category, ent.entity)}/{ent.actions.length}
                                                     </p>
                                                 </div>

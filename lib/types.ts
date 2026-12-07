@@ -238,15 +238,24 @@ export type UserInfo = {
     id: number,
     username: string,
     email: string,
-    doctorId: number | null,
-    active: boolean,
-    pendingPasswordSetup: boolean,
+    countryCode: string,
+    phone: string,
+
     requireEmailCode: boolean,
     restrictByIp: boolean,
-    doctor: DoctorInfo | null,
-    code: string,
 
     userRoleId: number,
+    doctorId: number | null,
+    
+    passwordResetCodeLife: number,
+
+    pendingPasswordSetup: boolean,
+    code: string,
+    lastPasswordReset: string,
+    
+    active: boolean,
+    
+    doctor: DoctorInfo | null,
     userRole: UserRoleInfo
 }
 

@@ -7,8 +7,7 @@ export async function POST(req:NextRequest){
 
         const code = data.code
 
-        const userExists = await doesUserWithCodeExist(code)
-        if(!userExists) throw new Error("Link de activación inválido.")
+        await doesUserWithCodeExist(code)
 
         return NextResponse.json({status:200})
     }catch(e:any){

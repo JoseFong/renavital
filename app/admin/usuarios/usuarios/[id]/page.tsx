@@ -33,6 +33,15 @@ function page() {
         loaded.current = true 
     },[])
 
+    function getTimeDiff(){
+        if(user?.lastPasswordReset && user.lastPasswordReset!==""){
+            const lastPasswordResetDate = new Date(user.lastPasswordReset)
+            const now = new Date()
+
+            return Math.floor((now.getTime() - lastPasswordResetDate.getTime()) / (1000*60*60*24))
+        }
+    }
+
     if(!user) return null
 
     return (
@@ -48,6 +57,9 @@ function page() {
 
                 <label className="font-bold">Correo</label>
                 {user.email}
+
+                <label className="font-bold">Teléfono</label>
+                {user.countryCode}{" "}{user.phone}
                 
                 <label className="font-bold">Rol de usuario</label>
                 {user.userRole.name}
@@ -64,6 +76,12 @@ function page() {
                     <input type="checkbox" checked={user.restrictByIp} readOnly/>
                 </div>
                 
+                <label className="font-bold">Tiempo de reinicio de código de activación</label>
+                {user.passwordResetCodeLife} días
+                {user.lastPasswordReset && user.lastPasswordReset!=="" &&
+                    <p>último cambio de contraseña hace {getTimeDiff()} día(s)</p>
+                }
+
                 <label className="font-bold">Estado</label>    
                 {user.pendingPasswordSetup ?  "Esperando activación por parte del usuario" : 
                     user.active ? "Activo" : "Inactivo"

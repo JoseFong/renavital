@@ -1,6 +1,5 @@
 "use client"
 
-import { User } from "@/app/generated/prisma/client"
 import axios from "axios"
 import { useParams, useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
@@ -8,9 +7,7 @@ import toast from "react-hot-toast"
 
 function page() {
   const loaded = useRef(false)
-
   const [loading,setLoading] = useState(false)
-
   const router = useRouter()
 
   const params = useParams()
@@ -28,6 +25,7 @@ function page() {
       }
 
       await axios.post("/api/activateAccount/check",data)
+      
     } catch (e: any) {
       toast.error(e.response?.data?.message ?? e.message)
       router.push("/login")
@@ -69,8 +67,8 @@ function page() {
 
   return (
     <div className="flex flex-col gap-1 p-5">
-      <h1 className="font-bold text-lg">Activar nuevo usuario</h1>
-      <label className="font-bold">Para activar su cuenta, cree una contraseña</label>
+      <h1 className="font-bold text-lg">Establecer nueva contraseña</h1>
+      <label className="font-bold">Para activar su cuenta / reestablecer su contraseña, cree una contraseña</label>
       <p>(La contraseña debe contener al menos 12 caracteres)</p>
       <label className="font-bold">Contraseña</label>
       <input type={showPassword ? "text" : "password"} placeholder="Contraseña" value={password} onChange={(e)=>setPassword(e.target.value)}/>
@@ -79,6 +77,7 @@ function page() {
       <button disabled={loading} onClick={()=>setShowPassword(!showPassword)} className="underline cursor-pointer disabled:cursor-not-allowed">
         {showPassword ? "Ocultar Contraseña" : "Mostrar Contraseña"}
       </button>
+      {}
       <button onClick={fetchPost} disabled={loading} className="underline cursor-pointer disabled:cursor-not-allowed">Aceptar</button>
     </div>
   )

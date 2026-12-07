@@ -2,7 +2,6 @@
 import UndoCreate from "@/components/public/UndoCreate"
 import UserNavBar from "@/components/users/UserNavBar"
 import UpdateUserStatus from "@/components/users/users/UpdateUserStatus"
-import UserActivationLink from "@/components/users/users/UserActivationLink"
 import { UserInfo } from "@/lib/types"
 import axios from "axios"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -24,9 +23,37 @@ function UserPage() {
 
   const [selectedUser, setSelectedUser] = useState<UserInfo>()
   const [isStatusOpen, setIsStatusOpen] = useState(false)
-  const [isActivationLinkOpen, setIsActivationLinkOpen] = useState(false)
 
   const [isConfirmationOpen, setIsConfirmationOpen] = useState(false)
+
+  function sendMessage(u: UserInfo) {
+    const message = `¡Hola! 
+
+Te compartimos tu link de activación para acceder a RenaVital:
+
+Link de activación: http://localhost:3000/account/activate/${u.code}
+
+Por favor, ingresa a este link para completar la activación de tu cuenta.
+
+Si tienes algún problema durante el proceso, no dudes en contactarnos.
+
+¡Bienvenido(a) a RenaVital!
+
+Este link puede ser utilizado para reestablecer su contraseña en caso de olvidarla y tiene una vigencia de ${u.passwordResetCodeLife} dia(s) a partir de la activación de esta cuenta. No lo compartas con otras personas.`
+
+    const whatsappUrl = `https://wa.me/${u.countryCode}${u.phone}?text=${encodeURIComponent(message)}`
+
+    window.open(whatsappUrl, "_blank")
+  }
+
+  function sendResetMessage(u:UserInfo){
+    const message = `Hola,
+    
+    Tu link para reactivar tu contraseña es https://localhost:3000/account/activate/${u.code}
+
+
+    `
+  }
 
   async function fetchUsers() {
     try {
@@ -93,8 +120,8 @@ function UserPage() {
                 <td className="border p-1">
                   {u.pendingPasswordSetup ?
                     <div className="flex flex-col gap-1">
-                      <p>"Esperando activación del usuario"</p>
-                      <button onClick={() => { setSelectedUser(u); setIsActivationLinkOpen(true) }} className="underline cursor-pointer text-start">Copiar link de activación.</button>
+                      <p>Esperando activación del usuario</p>
+                      <button onClick={() => sendMessage(u)} className="underline cursor-pointer text-start">Enviar link de activación.</button>
                     </div>
                     :
                     <button onClick={() => { setSelectedUser(u); setIsStatusOpen(true) }} disabled={u.userRoleId === 4} className="underline cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
@@ -105,18 +132,17 @@ function UserPage() {
                 <td className="border p-1">
                   <button onClick={() => router.push("/admin/usuarios/usuarios/" + u.id)} className="underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">Ver</button>
                   {" · "}
-                  <button disabled={u.pendingPasswordSetup} onClick={() => router.push("/admin/usuarios/usuarios/" + u.id + "/editar")} className="underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">Editar</button>
+                  <button onClick={() => router.push("/admin/usuarios/usuarios/" + u.id + "/editar")} className="underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">Editar</button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <UndoCreate title={"Usuario registrado exitosamente."} action={fetchDeleteUser} open={isConfirmationOpen} setOpen={setIsConfirmationOpen}/>
+      <UndoCreate title={"Usuario registrado exitosamente."} action={fetchDeleteUser} open={isConfirmationOpen} setOpen={setIsConfirmationOpen} />
       {selectedUser &&
         <>
           <UpdateUserStatus open={isStatusOpen} setOpen={setIsStatusOpen} user={selectedUser} reload={fetchUsers} />
-          <UserActivationLink open={isActivationLinkOpen} setOpen={setIsActivationLinkOpen} user={selectedUser} />
         </>
       }
     </>

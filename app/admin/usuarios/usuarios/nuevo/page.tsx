@@ -6,7 +6,8 @@ import { isValidEmail } from "@/lib/validations"
 import axios from "axios"
 import { useRouter } from "next/navigation"
 import { use, useEffect, useRef, useState } from "react"
-import toast from "react-hot-toast"
+import toast, { useToaster } from "react-hot-toast"
+import countryCodes from "@/lib/countryCodes.json"
 
 function page() {
     const router = useRouter()
@@ -15,16 +16,38 @@ function page() {
 
     const [loading,setLoading] = useState(false)
 
-    const [username,setUsername] = useState("")
-    const [email,setEmail] = useState("")
-    const [userRoleId,setUserRoleId] = useState("")
-    const [doctorId,setDoctorId] = useState("")
-
-    const [requireEmailCode,setRequireEmailCode] = useState(false)
-    const [restrictByIp,setRestrictByIp] = useState(false)
-    
     const [doctors,setDoctors] = useState<Doctor[]>([])
     const [userRoles,setUserRoles] = useState<UserRole[]>([])
+
+    const initUser = {
+        username: "",
+        email: "",
+        countryCode: "",
+        phone: "",
+
+        requireEmailCode: false,
+        restrictByIp: false,
+
+        doctorId: "",
+        userRoleId: "",
+
+        passwordResetCodeLife: 60
+    }
+
+    const [user,setUser] = useState<{
+        username: string,
+        email: string,
+        countryCode: string,
+        phone: string,
+
+        requireEmailCode: boolean,
+        restrictByIp: boolean,
+
+        doctorId: string,
+        userRoleId: string,
+
+        passwordResetCodeLife: number
+    }>(initUser)
 
     async function fetchUserRoles(){
         try{
@@ -51,29 +74,91 @@ function page() {
         loaded.current = true
     },[])
 
+    function changePasswordResetCodeLife(change:number){
+        let aux = user.passwordResetCodeLife
+
+        aux = aux + change
+        if(aux<=1){
+            aux = 1
+        }
+
+        setUser((prev)=>({
+            ...prev,
+            passwordResetCodeLife: aux
+        }))
+    }
+
+    function handleBlur(e:any){
+        setUser(prev=>({
+            ...prev,
+            [e.target.name]: e.target.value.trim()
+        }))
+    }
+
+    function handleChange(e:any){
+        setUser(prev=>({
+            ...prev,
+            [e.target.name]: e.target.value
+        }))
+    }
+
+    function toggleCheckBoxes(e:any){
+        if(e.target.name==="requireEmailCode"){
+            if(user.requireEmailCode){
+                setUser((prev)=>({
+                    ...prev,
+                    requireEmailCode: false
+                }))
+            }else{
+                setUser((prev)=>({
+                    ...prev,
+                    requireEmailCode: true
+                }))
+            }
+        }
+
+        if(e.target.name==="restrictByIp"){
+            if(user.restrictByIp){
+                setUser((prev)=>({
+                    ...prev,
+                    restrictByIp: false
+                }))
+            }else{
+                setUser((prev)=>({
+                    ...prev,
+                    restrictByIp: true
+                }))
+            }
+        }
+    }
+
     async function fetchCreateUser(){
         try{
             setLoading(true)
             toast.loading("Cargando...",{id:"1"})
 
-            if(username.trim()==="") throw new Error("Ingrese un nombre de usuario")
-            if(username.trim().includes(" ")) throw new Error("El nombre de usuario no permite espacios.")
+            if(user.username.trim()==="") throw new Error("Ingrese un nombre de usuario")
+            if(user.username.trim().includes(" ")) throw new Error("El nombre de usuario no permite espacios.")
             
-            if(email.trim()==="") throw new Error("Ingrese un correo electrónico")
-            if(!isValidEmail(email.trim())) throw new Error("Ingrese un correo electrónico con un formato válido.")
+            if(user.email.trim()==="") throw new Error("Ingrese un correo electrónico")
+            if(!isValidEmail(user.email.trim())) throw new Error("Ingrese un correo electrónico con un formato válido.")
 
-            if(userRoleId==="") throw new Error("Seleccione un rol de usuario.")
+            if(user.userRoleId==="") throw new Error("Seleccione un rol de usuario.")
 
-            let doctorIdData = null
-            if(doctorId!=="") doctorIdData = Number(doctorId)
+            if(user.countryCode==="") throw new Error("Seleccione un código de país válido.")
+            
+            if(user.phone.trim()==="") throw new Error("Ingrese un número de teléfono.")
 
             const data = {
-                username: username.trim(),
-                email: email.trim(),
-                userRoleId: Number(userRoleId),
-                doctorId: doctorIdData,
-                restrictByIp: restrictByIp,
-                requireEmailCode: requireEmailCode
+                username: user.username,
+                email: user.email,
+                userRoleId: Number(user.userRoleId),
+                doctorId: user.doctorId==="" ? null : Number(user.doctorId),
+                restrictByIp: user.restrictByIp,
+                requireEmailCode: user.requireEmailCode,
+                passwordResetCodeLife: user.passwordResetCodeLife,
+                phone:user.phone,
+                countryCode: user.countryCode
             }
 
             const response = await axios.post("/api/users",data)
@@ -93,13 +178,26 @@ function page() {
             <div className="flex flex-col gap-1 p-5">
                 <h1 className="font-bold text-lg">Crear nuevo usuario</h1>
                 <label className="font-bold">Nombre de usuario<span className="font-bold text-red-500">*</span></label>
-                <input placeholder="Nombre de usuario" value={username} onChange={(e)=>setUsername(e.target.value)}/>
+                <input name="username" placeholder="Nombre de usuario" value={user.username} onChange={handleChange} onBlur={handleBlur}/>
 
                 <label className="font-bold">Correo electrónico<span className="font-bold text-red-500">*</span></label>
-                <input placeholder="Correo electrónico" value={email} onChange={(e)=>setEmail(e.target.value)}/>
-            
+                <input name="email" placeholder="Correo electrónico" value={user.email} onChange={handleChange} onBlur={handleBlur}/>
+
+                <label className="font-bold">Número de teléfono<span className="font-bold text-red-500">*</span></label>
+                <div className="flex flex-row gap-1">
+                    <select name="countryCode" className="border p-1" value={user.countryCode} onChange={handleChange}>
+                        <option value={""}>-</option>
+                        {countryCodes.map((cc,index)=>(
+                            <option value={cc.code} key={index}>
+                                {cc.emoji}{" ("}{cc.code}{") "}{cc.name}
+                            </option>
+                        ))}
+                    </select>
+                    <input name="phone" onChange={handleChange} className="border p-1" placeholder="Teléfono" value={user.phone} onBlur={handleBlur}/>
+                </div>
+
                 <label className="font-bold">Rol de usuario<span className="font-bold text-red-500">*</span></label>
-                <select value={userRoleId} onChange={(e)=>setUserRoleId(e.target.value)}>
+                <select name="userRoleId" value={user.userRoleId} onChange={handleChange}>
                     <option value={""}>Seleccione un rol de usuario</option>
                     {userRoles.map((ur)=>(
                         <option key={ur.id} value={ur.id}>{ur.name}</option>
@@ -107,7 +205,7 @@ function page() {
                 </select>
 
                 <label className="font-bold">Médico asociado a esta cuenta</label>
-                <select value={doctorId} onChange={(e)=>setDoctorId(e.target.value)}>
+                <select name="doctorId" value={user.doctorId} onChange={handleChange}>
                     <option value={""}>Seleccione una opción (opcional)</option>
                     {doctors.map((d)=>(
                         <option key={d.id} value={d.id}>{d.firstName}{" "}{d.lastName}{" "}{d.secondLastName??""}</option>
@@ -116,12 +214,20 @@ function page() {
 
                 <div className="flex flex-row gap-1">
                     <label className="font-bold">¿Pedir código de confirmación por correo cada que inicie sesión?</label>
-                    <input type="checkbox" checked={requireEmailCode} onChange={()=>setRequireEmailCode(!requireEmailCode)}/>
+                    <input name="requireEmailCode" type="checkbox" checked={user.requireEmailCode} onChange={toggleCheckBoxes}/>
                 </div>
 
                 <div className="flex flex-row gap-1">
                     <label className="font-bold">¿Limitar la IP de inicio de sesión solo a las IPs permitidas?</label>
-                    <input type="checkbox" checked={restrictByIp} onChange={()=>setRestrictByIp(!restrictByIp)}/>
+                    <input name="restrictByIp" type="checkbox" checked={user.restrictByIp} onChange={toggleCheckBoxes}/>
+                </div>
+
+                <label className="font-bold">Dias para reactivación de contraseña<span className="font-bold text-red-500">*</span></label>
+                <p className="text-sm">(Cada cuantos días se reiniciará el código para reiniciar la contraseña)</p>
+                <div className="flex flex-row gap-1">
+                    <button onClick={()=>changePasswordResetCodeLife(1)} disabled={loading} className="border p-1 rounded-md cursor-pointer disabled:cursor-not-allowed">+</button>
+                    <p className="border p-1 rounded-md">{user.passwordResetCodeLife}</p>
+                    <button onClick={()=>changePasswordResetCodeLife(-1)} disabled={loading} className="border p-1 rounded-md cursor-pointer disabled:cursor-not-allowed">-</button>
                 </div>
 
                 <button disabled={loading} onClick={fetchCreateUser} className="underline cursor-pointer disabled:cursor-not-allowed">Aceptar</button>

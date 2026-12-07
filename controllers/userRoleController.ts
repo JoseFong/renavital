@@ -46,25 +46,8 @@ export async function updateUserRole(id: number, data: any) {
             id: id
         },
         data: {
-            name: data.name
-        }
-    })
-}
-
-export async function updateUserRolePermissions(id:number,permissions:string[]){
-    let exists = await prisma.userRole.findUnique({
-        where: {
-            id: id
-        }
-    })
-    if (!exists) throw new Error("No se encontró el rol de usuario a actualizar.")
-
-    await prisma.userRole.update({
-        where: {
-            id: id
-        },
-        data: {
-            permissions: permissions
+            name: data.name,
+            permissions: data.permissions
         }
     })
 }
@@ -83,34 +66,56 @@ export async function getUserRoleById(id:number){
     return exists
 }
 
-export async function assignUsersToUserRole(id:number,userIds:number[]){
-    await prisma.$transaction(async(tx)=>{
-        await tx.user.updateMany({
-            where: {
-                userRoleId: id
-            },
-            data: {
-                userRoleId: null
-            }
-        })
-
-        await tx.user.updateMany({
-            where: {
-                id: {
-                    in: userIds
-                }
-            },
-            data: {
-                userRoleId: id
-            }
-        })
-    })
-}
-
 export async function deleteUserRole(userRoleId:number){
     await prisma.userRole.delete({
         where: {
             id: userRoleId
+        }
+    })
+}
+
+export async function unassignUsersFromUserRole(userRoleId:number,userId:number){
+    const user = await prisma.user.findFirst({
+        where: {
+            id: userId,
+            userRoleId: userRoleId
+        }
+    })
+    if(!user) throw new Error("No se encontró el usuario.")
+
+    const userRole = await prisma.userRole.findFirst({
+        where: {
+            id: userRoleId
+        }
+    })
+    if(!userRole) throw new Error("No se encontró el rol de usuario.")
+
+    await prisma.user.update({
+        where: {
+            id: userId
+        },
+        data: {
+            userRoleId: null
+        }
+    })
+}
+
+export async function assignUsersToUserRole(userRoleId:number,userIds:number[]){
+    const userRole = await prisma.userRole.findFirst({
+        where: {
+            id: userRoleId
+        }
+    })
+    if(!userRole) throw new Error("No se encontró el rol de usuario.")
+
+    await prisma.user.updateMany({
+        where: {
+            id: {
+                in: userIds
+            }
+        },
+        data: {
+            userRoleId: userRoleId
         }
     })
 }

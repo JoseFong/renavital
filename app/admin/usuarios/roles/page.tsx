@@ -7,7 +7,7 @@ async function page() {
     
     console.log(session)
 
-    if(!session || !session.role.permissions.includes("UserRoles.Read")) redirect("/login?next=/admin/usuarios/roles")
+    //if(!session || !session.role.permissions.includes("UserRoles.Read")) redirect("/login?next=/admin/usuarios/roles")
 
     return (
         <UserRolePage />
