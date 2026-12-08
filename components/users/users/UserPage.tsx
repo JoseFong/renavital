@@ -46,7 +46,7 @@ Este link puede ser utilizado para reestablecer su contraseña en caso de olvida
     window.open(whatsappUrl, "_blank")
   }
 
-  function sendResetMessage(u:UserInfo){
+  function sendResetMessage(u: UserInfo) {
     const message = `Hola,
     
     Tu link para reactivar tu contraseña es https://localhost:3000/account/activate/${u.code}
@@ -91,6 +91,36 @@ Este link puede ser utilizado para reestablecer su contraseña en caso de olvida
     loaded.current = true
   }, [])
 
+  function isPasswordResetCodeValid(u: UserInfo) {
+    if (!u.lastPasswordReset || u.lastPasswordReset === "") return true
+
+    const lastResetDate = new Date(u.lastPasswordReset)
+    const now = new Date()
+
+    const diff = Math.floor((now.getTime() - lastResetDate.getTime()) / (1000 * 60 * 60 * 24))
+
+    if (diff > u.passwordResetCodeLife) return false
+    return true
+  }
+
+  async function fetchResetPasswordLink(u:UserInfo) {
+    try {
+      setLoading(true)
+      toast.loading("Generando nuevo enlace...")
+
+      await axios.post("/api/users/"+u.id+"/reset-password-link")
+
+      setLoading(false)
+      toast.dismissAll()
+      toast.success("Enlace generado exitosamente.")
+      fetchUsers()
+    } catch (e: any) {
+      setLoading(false)
+      toast.dismissAll()
+      toast.error(e.response?.data?.message ?? e.message)
+    }
+  }
+
   return (
     <>
       <UserNavBar selected="usuarios" />
@@ -105,11 +135,12 @@ Este link puede ser utilizado para reestablecer su contraseña en caso de olvida
               <th className="border p-1">Rol de usuario</th>
               <th className="border p-1">Médico asociado</th>
               <th className="border p-1">Estado</th>
+              <th className="border p-1">Reestablecer contraseña</th>
               <th className="border p-1">Acciones</th>
             </tr>
           </thead>
           <tbody>
-            {users.map((u) => (
+            {users.sort((a,b)=>a.username.localeCompare(b.username)).map((u) => (
               <tr key={u.id}>
                 <td className="border p-1">{u.username}</td>
                 <td className="border p-1">{u.email}</td>
@@ -117,11 +148,11 @@ Este link puede ser utilizado para reestablecer su contraseña en caso de olvida
                 <td className="border p-1">
                   {u.doctor ? u.doctor.firstName + " " + u.doctor.lastName + " " + (u.doctor.secondLastName ?? "") : "-"}
                 </td>
+
                 <td className="border p-1">
                   {u.pendingPasswordSetup ?
                     <div className="flex flex-col gap-1">
                       <p>Esperando activación del usuario</p>
-                      <button onClick={() => sendMessage(u)} className="underline cursor-pointer text-start">Enviar link de activación.</button>
                     </div>
                     :
                     <button onClick={() => { setSelectedUser(u); setIsStatusOpen(true) }} disabled={u.userRoleId === 4} className="underline cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
@@ -129,6 +160,17 @@ Este link puede ser utilizado para reestablecer su contraseña en caso de olvida
                     </button>
                   }
                 </td>
+
+                <td className="border p-1">
+                  {isPasswordResetCodeValid(u) ? 
+                    <button onClick={()=>sendMessage(u)} className="underline cursor-pointer">Enviar enlace de reestablecimiento.</button> :
+                    <>
+                      <p className="text-red-500 font-bold">Vencido.</p>
+                      <button disabled={loading} onClick={()=>fetchResetPasswordLink(u)} className="underline cursor-pointer disabled:cursor-not-allowed">Generar nuevo enlace de reestablecimiento.</button>
+                    </>
+                  }
+                </td>
+
                 <td className="border p-1">
                   <button onClick={() => router.push("/admin/usuarios/usuarios/" + u.id)} className="underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">Ver</button>
                   {" · "}
@@ -139,6 +181,7 @@ Este link puede ser utilizado para reestablecer su contraseña en caso de olvida
           </tbody>
         </table>
       </div>
+      
       <UndoCreate title={"Usuario registrado exitosamente."} action={fetchDeleteUser} open={isConfirmationOpen} setOpen={setIsConfirmationOpen} />
       {selectedUser &&
         <>

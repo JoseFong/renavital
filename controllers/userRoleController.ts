@@ -74,7 +74,7 @@ export async function deleteUserRole(userRoleId:number){
     })
 }
 
-export async function unassignUsersFromUserRole(userRoleId:number,userId:number){
+export async function unassignUserFromUserRole(userId:number,userRoleId:number){
     const user = await prisma.user.findFirst({
         where: {
             id: userId,
@@ -82,13 +82,6 @@ export async function unassignUsersFromUserRole(userRoleId:number,userId:number)
         }
     })
     if(!user) throw new Error("No se encontró el usuario.")
-
-    const userRole = await prisma.userRole.findFirst({
-        where: {
-            id: userRoleId
-        }
-    })
-    if(!userRole) throw new Error("No se encontró el rol de usuario.")
 
     await prisma.user.update({
         where: {
@@ -100,7 +93,7 @@ export async function unassignUsersFromUserRole(userRoleId:number,userId:number)
     })
 }
 
-export async function assignUsersToUserRole(userRoleId:number,userIds:number[]){
+export async function assignUsersToUserRole(userIds:number[],userRoleId:number){
     const userRole = await prisma.userRole.findFirst({
         where: {
             id: userRoleId

@@ -274,3 +274,22 @@ export async function deleteUser(id: number) {
         }
     })
 }
+
+export async function resetPasswordLink(id:number){
+    const user = await prisma.user.findUnique({
+        where: {
+            id: id
+        }
+    })
+    if(!user) throw new Error("No se encontró el usuario.")
+
+    await prisma.user.update({
+        where: {
+            id: id
+        },
+        data: {
+            code: createRandomCode(6),
+            lastPasswordReset: getNowFongFormat()
+        }
+    })
+}
