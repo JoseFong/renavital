@@ -16,6 +16,7 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import toast from "react-hot-toast"
 import axios from "axios"
+import { AuthenticatedUser } from "@/lib/types"
 
 
 const menu = [
@@ -51,12 +52,12 @@ const menu = [
                 path: "/admin/catalogo/clasificaciones"
             },
             {
-                name: "Conceptos",
-                path: "/admin/catalogo/conceptos"
-            },
-            {
                 name: "Procedimientos Médicos",
                 path: "/admin/catalogo/procedimientos"
+            },
+            {
+                name: "Especialidades",
+                path: "/admin/catalogo/especialidades"
             }
         ]
     },
@@ -71,10 +72,6 @@ const menu = [
             {
                 name: "Pacientes",
                 path: "/admin/personas/pacientes"
-            },
-            {
-                name: "Especialidades",
-                path: "/admin/personas/especialidades"
             }
         ]
     },
@@ -111,6 +108,10 @@ const menu = [
             {
                 name: "Configuraciones",
                 path: "/admin/configuraciones/configuraciones"
+            },
+            {
+                name: "Conceptos",
+                path: "/admin/configuraciones/conceptos"
             },
             {
                 name: "Reglas",
@@ -219,6 +220,8 @@ function SideBarMenu({
                 <h1 className="text-xl font-bold">
                     Menú
                 </h1>
+
+                
                 <button disabled={loading} onClick={fetchLogout} className="underline cursor-pointer disabled:cursor-not-allowed">Cerrar sesión</button>
                 <div className="flex flex-col text-lg gap-5">
                     {menu.map((item) => (

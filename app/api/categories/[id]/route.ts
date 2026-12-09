@@ -1,8 +1,12 @@
 import { changeCategoryStatus, deleteCategory, getCategoryFromId, updateCategory } from "@/controllers/categoriesController";
+import { getUserSession } from "@/middleware/session";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(req:NextRequest,{params}:{params:Promise<{id:string}>}){
     try{
+        const session = await getUserSession(["Categories.Read"])
+        if(!session) throw new Error("No está autorizado.")
+
         const {id} = await params
         const idNum = Number(id)
 
@@ -22,6 +26,9 @@ export async function GET(req:NextRequest,{params}:{params:Promise<{id:string}>}
  */
 export async function PUT(req:NextRequest,{params}:{params:Promise<{id:string}>}){
     try{
+        const session = await getUserSession(["Categories.Activate"])
+        if(!session) throw new Error("No está autorizado.")
+
         const {id} = await params
         const idNum = Number(id)
 
@@ -41,6 +48,9 @@ export async function PUT(req:NextRequest,{params}:{params:Promise<{id:string}>}
  */
 export async function PATCH(req:NextRequest,{params}:{params:Promise<{id:string}>}){
     try{
+        const session = await getUserSession(["Categories.Update"])
+        if(!session) throw new Error("No está autorizado.")
+
         const {id} = await params
         const idNum = Number(id)
 
@@ -56,6 +66,9 @@ export async function PATCH(req:NextRequest,{params}:{params:Promise<{id:string}
 
 export async function DELETE(req:NextRequest,{params}:{params:Promise<{id:string}>}){
     try{
+        const session = await getUserSession(["Categories.Create"])
+        if(!session) throw new Error("No está autorizado.")
+
         const {id} = await params
         const idNum = Number(id)
 

@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server"
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
-        const session = await getUserSession("Users.Read")
+        const session = await getUserSession(["Users.Read"])
         if(!session) throw new Error("No está autorizado.")
 
         const { id } = await params
@@ -20,7 +20,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
-        const session = await getUserSession("Users.Update")
+        const session = await getUserSession(["Users.Update"])
         if(!session) throw new Error("No está autorizado.")
 
         const { id } = await params
@@ -38,7 +38,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
-        const session = await getUserSession("Users.Activate")
+        const session = await getUserSession(["Users.Activate"])
         if(!session) throw new Error("No está autorizado.")
 
         const { id } = await params
@@ -54,7 +54,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
-        const session = await getUserSession("Users.Create")
+        const session = await getUserSession(["Users.Create"])
         if(!session) throw new Error("No está autorizado.")
 
         const { id } = await params

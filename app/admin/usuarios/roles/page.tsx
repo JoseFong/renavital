@@ -3,11 +3,8 @@ import { getUserSession } from "@/middleware/session"
 import { redirect } from "next/navigation"
 
 async function page() {
-    const session = await getUserSession()
-    
-    console.log(session)
-
-    //if(!session || !session.role.permissions.includes("UserRoles.Read")) redirect("/login?next=/admin/usuarios/roles")
+    const session = await getUserSession(["UserRoles.Read"])
+    if(!session) redirect("/login?next=/admin/usuarios/roles")
 
     return (
         <UserRolePage />

@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server"
 
 export async function GET(req:NextRequest){
     try{
-        const session = await getUserSession("Users.Read")
+        const session = await getUserSession(["Users.Read"])
         if(!session) throw new Error("No está autorizado.")
 
         const users = await getAllUsers()
@@ -17,7 +17,7 @@ export async function GET(req:NextRequest){
 
 export async function POST(req:NextRequest){
     try{
-        const session = await getUserSession("Users.Create")
+        const session = await getUserSession(["Users.Create"])
         if(!session) throw new Error("No está autorizado.")
 
         const data = await req.json()

@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation"
 import Image from "next/image"
 import hamburger from "@/assets/icons8-hamburger-menu-50.png"
-import SideBarMenu from "../SideBarMenu"
+import SideBarMenu from "../public/SideBarMenu"
 import { useState } from "react"
 
 function UserNavBar({ selected }: { selected: string }) {

@@ -17,9 +17,9 @@ export async function GET(){
 
 export async function POST(req:NextRequest){
     try{
-        const session = await getUserSession()
-        //if(!session || !session.role.permissions.includes("UserRoles.Create")) throw new Error("No está autorizado.")
-
+        const session = await getUserSession(["UserRoles.Create"])
+        if(!session) throw new Error("No está autorizado.")
+            
         const data = await req.json()
         
         await createUserRole(data)

@@ -1,17 +1,24 @@
 import { createProcedure, getActiveProcedures, getAllProcedures } from "@/controllers/procedureController"
+import { getUserSession } from "@/middleware/session"
 import { NextRequest, NextResponse } from "next/server"
 
 /**
  * Handler para consultar todos los procedimientos
  * @returns todos los procedimientos
  */
-export async function GET(req:NextRequest) {
+export async function GET(req: NextRequest) {
     try {
         const active = req.nextUrl.searchParams.get("active")
 
         if (active === "true") {
+            const session = await getUserSession(["Procedures.Read","Quotes.Update","Quotes.Create","Configurations.Create","Configurations.Update"])
+            if(!session) throw new Error("No está autorizado.")
+
             const procedures = await getActiveProcedures()
             return NextResponse.json(procedures)
+        } else {
+            const session = await getUserSession(["Procedures.Read"])
+            if (!session) throw new Error("No está autorizado.")
         }
 
         const procedures = await getAllProcedures()
@@ -28,10 +35,11 @@ export async function GET(req:NextRequest) {
  */
 export async function POST(req: NextRequest) {
     try {
+        const session = await getUserSession(["Procedures.Create"])
+        if (!session) throw new Error("No está autorizado.")
+            
         const data = await req.json()
         const procedure = await createProcedure(data)
-
-        console.log(procedure)
 
         return NextResponse.json(procedure)
     } catch (e: any) {

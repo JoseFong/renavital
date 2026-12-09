@@ -1,8 +1,12 @@
 import { assignProductsToClassification, getProductsForClassification } from "@/controllers/productClassificationController"
+import { getUserSession } from "@/middleware/session"
 import { NextRequest, NextResponse } from "next/server"
 
 export async function GET(req: NextRequest,{params}:{params:Promise<{id:string}>}) {
     try {
+        const session = await getUserSession(["Products.Read"])
+        if(!session) throw new Error("No está autorizado.")
+
         const {id} = await params
         const idNum = Number(id)
 
@@ -16,6 +20,7 @@ export async function GET(req: NextRequest,{params}:{params:Promise<{id:string}>
 
 export async function PUT(req: NextRequest,{params}:{params:Promise<{id:string}>}) {
     try {
+        
         const {id} = await params
         const idNum = Number(id)
 

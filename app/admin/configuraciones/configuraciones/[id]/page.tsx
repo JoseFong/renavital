@@ -21,7 +21,7 @@ function page() {
 
     async function fetchConfiguration() {
         try {
-            const response = await axios.get("/api/configurations/configurationsFullInfo/" + id)
+            const response = await axios.get("/api/configurations/"+id+"/fullInfo")
             setConfiguration(response.data)
         } catch (e: any) {
             if (e.response && e.response.data && e.response.data.message) {
@@ -73,7 +73,7 @@ function page() {
                     </thead>
 
                     <tbody>
-                        {configuration?.configurationCategories.map(
+                        {configuration?.configurationCategories.sort((a,b)=>a.category.name.localeCompare(b.category.name)).map(
                             (cc: ConfigurationCategoryInfo) => {
                                 const subtotal = cc.category.productCategories.reduce(
                                     (sum, pc) =>

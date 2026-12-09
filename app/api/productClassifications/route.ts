@@ -1,8 +1,17 @@
 import { createProductClassification, getAllProductClassifications } from "@/controllers/productClassificationController"
+import { getUserSession } from "@/middleware/session"
 import { NextRequest, NextResponse } from "next/server"
 
 export async function GET() {
     try {
+        const session = await getUserSession([
+            "Classifications.Read",
+            "Quotes.Read",
+            "Quotes.Update",
+            "Quotes.Create"
+        ])
+        if(!session) throw new Error("No está autorizado.")
+
         const productClassifications = await getAllProductClassifications()
 
         return NextResponse.json(productClassifications)
@@ -13,6 +22,9 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
     try {
+        const session = await getUserSession(["Classifications.Create"])
+        if(!session) throw new Error("No está autorizado.")
+
         const data = await req.json()
         await createProductClassification(data)
 

@@ -2,10 +2,6 @@ import { getNowFongFormat } from "@/lib/formatDate";
 import prisma from "@/lib/prisma";
 import { IdQuantity } from "@/lib/types";
 
-/**
- * Funcion para obtener todas las categorias
- * @returns todas las categorias en la base de datos
- */
 export async function getAllCategories() {
     const categories = await prisma.category.findMany()
 
@@ -14,10 +10,6 @@ export async function getAllCategories() {
     return sortedCategories
 }
 
-/**
- * Controlador para crear una categoria
- * @param data informacion de la categoria a crear (nombre)
- */
 export async function createCategory(data: any) {
     //validar que no exista una con el mismo nombre
     const exists = await prisma.category.findFirst({
@@ -41,10 +33,6 @@ export async function createCategory(data: any) {
     return category
 }
 
-/**
- * Controlador para activar/desactivar categoría
- * @param id id de la categoria a activar/desactivar
- */
 export async function changeCategoryStatus(id: number) {
     //validación de que exista la categoría
     const category = await prisma.category.findFirst({
@@ -70,11 +58,6 @@ export async function changeCategoryStatus(id: number) {
     })
 }
 
-/**
- * Controlador para editar una categoría
- * @param id id de la categoría a modificar
- * @param data nombre nuevo para la categoría
- */
 export async function updateCategory(id: number, data: any) {
     let exists = await prisma.category.findFirst({
         where: {
@@ -102,102 +85,72 @@ export async function updateCategory(id: number, data: any) {
     })
 }
 
-/**
- * @DANGER
- * FUNCION EXPERMIENTAL 
- * Controlador para crear muchas categorias
- * @param data 
- */
-export async function createManyCategories(data: any) {
-    await prisma.category.createMany({
-        data: data.map((d: string) => ({
-            name: d.trim().toUpperCase(),
-            active: true
-        }))
-    })
-}
-
-export async function assignProductsToCategory(id: number, productIds: number[]) {
-    let exists = await prisma.category.findFirst({
-        where: {
-            id: id
-        }
-    })
-    if (!exists) throw new Error("No se encontró el concepto.")
-
-    await prisma.productCategory.createMany({
-        data: productIds.map((p: number) => ({
-            categoryId: id,
-            productId: p,
-            quantity: 0
-        }))
-    })
-}
-
-export async function unassignProductsFromCategory(id: number, productsId: number[]) {
-    let exists = await prisma.category.findFirst({
-        where: {
-            id: id
-        }
-    })
-    if (!exists) throw new Error("No se encontró el concepto.")
-
-    await prisma.productCategory.deleteMany({
-        where: {
-            productId: {
-                in: productsId
-            },
-            categoryId: id
-        }
-    })
-}
-
 export async function getCategoryFromId(id: number) {
     return await prisma.category.findFirst({
         where: {
             id: id
-        }
-    })
-}
-
-export async function updateProductQuantity(id: number, idQuantities: IdQuantity[]) {
-    let exists = await prisma.category.findFirst({
-        where: {
-            id: id
-        }
-    })
-    if (!exists) throw new Error("No se encontró la categoría.")
-
-    for (const idQuantity of idQuantities) {
-        await prisma.productCategory.update({
-            where: {
-                productId_categoryId: {
-                    productId: idQuantity.id,
-                    categoryId: id
+        },
+        include: {
+            productCategories: {
+                include: {
+                    product: true
                 }
-            },
-            data: {
-                quantity: idQuantity.quantity
             }
-        })
-    }
+        }
+    })
 }
 
-export async function deleteCategory(id:number){
+export async function deleteCategory(id: number) {
     const category = await prisma.category.findFirst({
         where: {
             id: id
         }
     })
-    if(!category) throw new Error("No se encontro el concepto.")
+    if (!category) throw new Error("No se encontro el concepto.")
 
     const diff = ((new Date(getNowFongFormat())).getTime() - (new Date(category.createdAt)).getTime()) / (1000)
-    
-    if(diff > 15) throw new Error("Esta entidad no puede ser eliminada.")
+
+    if (diff > 15) throw new Error("Esta entidad no puede ser eliminada.")
 
     await prisma.category.delete({
         where: {
             id: id
         }
+    })
+}
+
+export async function getActiveCategories() {
+    const categories = await prisma.category.findMany({
+        where: {
+            active: true
+        }
+    })
+
+    return categories
+}
+
+export async function assignProductsToCategory(categoryId: number, productIds: { id: number, quantity: number }[]) {
+    const category = await prisma.category.findUnique({
+        where: {
+            id: categoryId
+        }
+    })
+    if (!category) throw new Error("No se encontró el concepto.")
+
+    await prisma.$transaction(async (tx) => {
+        await tx.productCategory.deleteMany({
+            where: {
+                categoryId: categoryId
+            }
+        })
+
+        await tx.productCategory.createMany({
+            data: productIds.map((pi) => ({
+                createdAt: getNowFongFormat(),
+                categoryId: categoryId,
+                productId: pi.id,
+                quantity: pi.quantity
+            }))
+        })
     })
 }
