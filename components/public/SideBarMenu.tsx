@@ -1,33 +1,21 @@
 "use client"
-
-import Image from "next/image"
-import chevron from "@/assets/icons8-chevron-right-50.png"
-import box from "@/assets/icons8-box-50.png"
-import cog from "@/assets/icons8-cog-50.png"
-import medic from "@/assets/icons8-medical-doctor-50.png"
-import insurance from "@/assets/icons8-insurance-50.png"
-import user from "@/assets/icons8-user-48.png"
-import money from "@/assets/icons8-dollar-bag-50.png"
-import home from "@/assets/icons8-home-50.png"
-import discount from "@/assets/icons8-discount-50.png"
-import calendar from "@/assets/icons8-calendar-100.png"
-
-import { useEffect, useState } from "react"
+import { Fragment, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import toast from "react-hot-toast"
 import axios from "axios"
-import { AuthenticatedUser } from "@/lib/types"
+import { createPortal } from "react-dom"
+import { BadgePercent, Box, Calendar, ChevronRight, Cog, Home, LucideIcon, PersonStandingIcon, Receipt, ShowerHead, User } from "lucide-react"
 
 
 const menu = [
     {
         name: "Inicio",
-        icon: home,
+        icon: Home,
         path: "/"
     },
     {
         name: "Cotizador",
-        icon: money,
+        icon: Receipt,
         children: [
             {
                 name: "Histórico",
@@ -41,7 +29,7 @@ const menu = [
     },
     {
         name: "Catálogo",
-        icon: box,
+        icon: Box,
         children: [
             {
                 name: "Productos",
@@ -63,7 +51,7 @@ const menu = [
     },
     {
         name: "Personas",
-        icon: medic,
+        icon: PersonStandingIcon,
         children: [
             {
                 name: "Médicos",
@@ -77,7 +65,7 @@ const menu = [
     },
     {
         name: "Agenda",
-        icon: calendar,
+        icon: Calendar,
         children: [
             {
                 name: "Cuartos",
@@ -91,7 +79,7 @@ const menu = [
     },
     {
         name: "Configuraciones",
-        icon: cog,
+        icon: Cog,
         children: [
             {
                 name: "Procedimientos",
@@ -121,17 +109,12 @@ const menu = [
     },
     {
         name: "Códigos de descuento",
-        icon: discount,
+        icon: BadgePercent,
         path: "/admin/codigos"
     },
     {
-        name: "Aseguradoras",
-        icon: insurance,
-        path: "/admin/aseguradoras"
-    },
-    {
         name: "Usuarios",
-        icon: user,
+        icon: User,
         children: [
             {
                 name: "Usuarios",
@@ -147,35 +130,46 @@ const menu = [
 
 
 function SideBarMenu({
-    showing,
-    setShowing
+    open,
+    setOpen
 }: {
-    showing: any,
-    setShowing: any
+    open: any,
+    setOpen: any
 }) {
 
     const router = useRouter()
-    
-    const [loading,setLoading] = useState(false)
+
+    const [mounted, setMounted] = useState(false)
+
+    const [openMenu,setOpenMenu] = useState(false)
+
+    const [loading, setLoading] = useState(false)
 
     const [shCurrent, setShCurrent] = useState("")
 
+    useEffect(()=>{
+        if(open){
+            setTimeout(() => {
+                setOpenMenu(true)
+            }, 75);
+        }
+    },[open])
 
     useEffect(() => {
         function handleEsc(e: KeyboardEvent) {
             if (e.key === "Escape") {
-                setShowing(false)
+                close()
             }
         }
 
-        if (showing) {
+        if (open) {
             document.addEventListener("keydown", handleEsc)
         }
 
         return () => {
             document.removeEventListener("keydown", handleEsc)
         }
-    }, [showing])
+    }, [open])
 
 
     function toggleShowing(target: string) {
@@ -186,15 +180,18 @@ function SideBarMenu({
         }
     }
 
-
     function goToPage(destination: string) {
         router.push(destination)
-        setShowing(false)
+        close()
     }
 
-    async function fetchLogout(){
-        try{
-            toast.loading("Cerrando sesión...",{id:"1"})
+    useEffect(() => {
+        setMounted(true)
+    }, [])
+
+    async function fetchLogout() {
+        try {
+            toast.loading("Cerrando sesión...", { id: "1" })
             setLoading(true)
 
             await axios.get("/api/login")
@@ -202,69 +199,58 @@ function SideBarMenu({
             setLoading(false)
             toast.dismissAll()
             router.push("/")
-        }catch(e:any){
+        } catch (e: any) {
             setLoading(false)
-            toast.error(e.response?.data?.message ?? e.message,{id:"1"})
+            toast.error(e.response?.data?.message ?? e.message, { id: "1" })
         }
     }
 
-    return (
-        <div
-            onClick={() => setShowing(false)}
-            className={`${showing ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"} transition-all fixed top-0 left-0 bg-black/20 h-full w-full backdrop-blur-lg z-10`}
-        >
-            <div
-                onClick={(e) => e.stopPropagation()}
-                className={`${showing ? "shadow-xl" : "-translate-x-full"} transition-all fixed left-0 top-0 bg-blue-400 h-full flex flex-col gap-10 overflow-y-scroll w-md sidebar-scroll`}
-            >
-                <h1 className="text-xl font-bold">
-                    Menú
-                </h1>
+    function close(){
+        setOpenMenu(false)
+        setTimeout(() => {
+            setOpen(false)
+        }, 100);
+    }
 
-                
-                <button disabled={loading} onClick={fetchLogout} className="underline cursor-pointer disabled:cursor-not-allowed">Cerrar sesión</button>
-                <div className="flex flex-col text-lg gap-5">
-                    {menu.map((item) => (
-                        <div key={item.name} className="flex flex-col">
-                            <button
-                                disabled={loading}
-                                onClick={() => item.children ? toggleShowing(item.name.toLowerCase()) : item.path && goToPage(item.path)}
-                                className="disabled:cursor-not-allowed flex flex-row gap-2 items-center hover:bg-blue-500 transition-all cursor-pointer py-2 px-8"
+    if (!mounted) return null
+
+    return createPortal(
+        <div onClick={close} className={`${open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"} transition-all duration-75 w-screen h-screen flex flex-row fixed bg-black/10 backdrop-blur-xs top-0 left-0 z-999`}>
+            <div onClick={(e)=>e.stopPropagation()} className={`${!openMenu && "-translate-x-full"} transition-all duration-300 bg-zinc-100 h-full shadow-xl flex flex-col p-8 gap-2`}>
+                {menu.map((m, index) => {
+                    const Icon = m.icon
+
+                    return (
+                        <Fragment key={index}>
+                            <button 
+                                onClick={()=>{
+                                    if(m.children){
+                                        toggleShowing(m.name)
+                                    }else{
+                                        goToPage(m.path)
+                                    }
+                                }} 
+                                className="mt-4 cursor-pointer flex flex-row gap-2 hover:text-blue-600"
                             >
-                                <Image
-                                    src={item.icon}
-                                    alt={item.name}
-                                    className="w-6"
-                                />
-                                <p className="grow text-start">
-                                    {item.name}
-                                </p>
-                                {item.children && (
-                                    <Image
-                                        src={chevron}
-                                        alt="Ver más"
-                                        className={`${shCurrent === item.name.toLowerCase() && "rotate-90"} transition-all duration-400 w-5`}
-                                    />
-                                )}
+                                <Icon />
+                                {m.name}
+                                {m.children && <ChevronRight className={`${shCurrent===m.name && "rotate-90"} transition-all`}/>}
                             </button>
-                            {item.children && (
-                                <div className={`${shCurrent === item.name.toLowerCase() ? "max-h-250" : "max-h-0"} transition-all duration-400 overflow-hidden flex flex-col`}>
-                                    {item.children.map((child) => (
-                                        <button
-                                            key={child.name}
-                                            onClick={() => goToPage(child.path)}
-                                            className="text-start pl-10 py-1 hover:bg-blue-500 transition-all cursor-pointer"
-                                        >
-                                            {child.name}
+                            {m.children &&
+                                <div className={`${shCurrent===m.name ? "max-h-250" : "max-h-0 pointer-events-none"} overflow-hidden transition-all flex flex-col gap-2`}>
+                                    {m.children.map((c,index) => (
+                                        <button onClick={()=>goToPage(c.path)} key={index} className="w-full pl-4 cursor-pointer flex flex-row gap-2 hover:text-blue-600">
+                                            {c.name}
                                         </button>
                                     ))}
                                 </div>
-                            )}
-                        </div>
-                    ))}
-                </div>
+                            }
+                        </Fragment>
+                    )
+                })}
             </div>
-        </div>
+        </div>,
+        document.body
     )
 }
 

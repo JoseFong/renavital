@@ -65,7 +65,7 @@ function page() {
 
   return (
     <div>
-      <NavBarConfig selected="anestesias" />
+      <NavBarConfig selected="anestesia" />
       <div className="flex flex-col gap-1 p-5">
         <h1 className="font-bold">Anestesias</h1>
         <button onClick={() => setIsCreateAnesthesiaOpen(true)} className="underline cursor-pointer">Registrar</button>

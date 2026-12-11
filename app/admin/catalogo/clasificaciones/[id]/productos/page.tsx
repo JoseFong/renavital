@@ -1,152 +1,182 @@
 "use client"
-import { ProductClassification } from "@/app/generated/prisma/client"
-import ConfirmationAssignProducts from "@/components/catalogue/Classifications/ConfirmationAssignProducts"
+
+import { Category, Product, ProductCategory, ProductClassification } from "@/app/generated/prisma/client"
 import NavBarCatalogue from "@/components/catalogue/NavBarCatalogue"
-import { ProductInfo } from "@/lib/types"
+import { normalizeText } from "@/lib/normalizeText"
+import { CategoryInfo, ProductCategoryInfo, ProductInfo } from "@/lib/types"
 import axios from "axios"
-import { useParams } from "next/navigation"
+import { ArrowLeft, ChevronRight, X } from "lucide-react"
+import { useParams, useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
 
 function page() {
-    const params = useParams()
-    const id = params.id
+  const params = useParams()
+  const id = params.id
 
-    const loaded = useRef(false)
+  const loaded = useRef(false)
 
-    const [products, setProducts] = useState<ProductInfo[]>([])
-    const [classification, setClassification] = useState<ProductClassification>()
-    const [selectedProducts, setSelectedProducts] = useState<ProductInfo[]>([])
-    const [availableProducts, setAvailableProducts] = useState<ProductInfo[]>([])
+  const [loading, setLoading] = useState(false)
 
-    const [availableProductSearch,setAvailableProductSearch] = useState("")
-    const [selectedProductSearch,setSelectedProductSearch] = useState("")
+  const router = useRouter()
 
-    const [isConfirmationOpen,setIsConfirmationOpen] = useState(false)
+  const [classification, setClassification] = useState<ProductClassification>()
+  const [products, setProducts] = useState<ProductInfo[]>([])
+  const [selectedProducts, setSelectedProducts] = useState<number[]>([])
 
-    async function fetchProducts() {
-        try {
-            const response = await axios.get("/api/productClassifications/" + id + "/products")
-            setProducts(response.data)
-        } catch (e: any) {
-            if (e.response && e.response.data && e.response.data.message) {
-                toast.error(e.response.data.message)
-            } else {
-                toast.error(e.message)
-            }
-        }
+  const [avSearch, setAvSearch] = useState("")
+  const [selSearch, setSelSearch] = useState("")
+
+  async function fetchClassification() {
+    try {
+      setLoading(true)
+
+      const response = await axios.get("/api/productClassifications/" + id)
+      setClassification(response.data)
+
+      setLoading(false)
+    } catch (e: any) {
+      setLoading(false)
+      toast.error(e.response?.data?.message ?? e.message)
     }
+  }
 
-    async function fetchClassification() {
-        try {
-            const response = await axios.get("/api/productClassifications/" + id)
-            setClassification(response.data)
-        } catch (e: any) {
-            if (e.response && e.response.data && e.response.data.message) {
-                toast.error(e.response.data.message)
-            } else {
-                toast.error(e.message)
-            }
-        }
+  async function fetchProducts() {
+    try {
+      setLoading(true)
+
+      const response = await axios.get("/api/products?active=true")
+      setProducts(response.data)
+
+      let aux = response.data.filter((p: ProductInfo) => p.productClassificationId === Number(id)).map((p: ProductInfo) => p.id)
+      setSelectedProducts(aux)
+
+      setLoading(false)
+    } catch (e: any) {
+      setLoading(false)
+      toast.error(e.response?.data?.message ?? e.message)
     }
+  }
 
-    useEffect(() => {
-        if (loaded.current) return
-        fetchProducts()
-        fetchClassification()
-        loaded.current = true
-    }, [])
+  useEffect(() => {
+    if (loaded.current) return
 
-    useEffect(() => {
-        if (products) {
-            setAvailableProducts(products.filter((p) => p.productClassificationId === null))
-            setSelectedProducts(products.filter((p) => p.productClassificationId === Number(id)))
-        }
-    }, [products])
+    fetchClassification()
+    fetchProducts()
 
-    ///BUSQUEDA DE PRODUCTOS DISPONIBLES
-    let avProductsResults = []
-    if(availableProductSearch.trim()===""){
-        avProductsResults = [...availableProducts]
-    }else{
-        avProductsResults = availableProducts.filter((ap)=>ap.name.toUpperCase().includes(availableProductSearch.trim().toUpperCase()))
+    loaded.current = true
+  }, [])
+
+  if (!classification) return null
+
+  let results = products.filter((p) => !selectedProducts.includes(p.id))
+  if (avSearch.trim() !== "") {
+    let s = normalizeText(avSearch)
+    results = results.filter((r) => normalizeText(r.name).includes(s))
+  }
+
+  let selectedResults = products.filter((p) => selectedProducts.includes(p.id))
+  if (selSearch.trim() !== "") {
+    let s = normalizeText(selSearch)
+    selectedResults = selectedResults.filter((r) => normalizeText(r.name).includes(s))
+  }
+
+  function toggleProduct(id: number) {
+    let aux = [...selectedProducts]
+    if (selectedProducts.includes(id)) {
+      aux = aux.filter((a) => a !== id)
+    } else {
+      aux.push(id)
     }
+    setSelectedProducts(aux)
+  }
 
-    //BUSQUEDA DE PRODUCTOS SELECCIONADOS
-    let selProductsResults = []
-    if(selectedProductSearch.trim()===""){
-        selProductsResults = [...selectedProducts]
-    }else{
-        selProductsResults = selectedProducts.filter((sp)=>sp.name.toUpperCase().includes(selectedProductSearch.trim().toUpperCase()))
+  async function fetchUpdate() {
+    try {
+      setLoading(true)
+      toast.loading("Actualizando...")
+
+      const data = {
+        productIds: selectedProducts
+      }
+
+      await axios.post("/api/productClassifications/" + id + "/products", data)
+
+      setLoading(false)
+      toast.dismissAll()
+      toast.success("Productos asignados exitosamente.")
+      router.push("/admin/catalogo/clasificaciones")
+    } catch (e: any) {
+      setLoading(false)
+      toast.dismissAll()
+      toast.error(e.response?.data?.message ?? e.message)
     }
+  }
 
-    //TOGGLE PRODUCT
-    function toggleProduct(id:number){
-        if(selectedProducts.some((sp)=>sp.id===id)){
-            let aux = [...selectedProducts]
-            aux = aux.filter((a)=>a.id!==id)
-            setSelectedProducts(aux)
+  return (
+    <>
+      <NavBarCatalogue selected="clasificaciones"/>
+      <div className="p-5 flex flex-col gap-1 mt-15">
+        <div className="flex flex-row gap-2">
+          <button disabled={loading} className="opacity-60 hover:opacity-100 cursor-pointer disabled:cursor-not-allowed" onClick={() => router.push("/admin/catalogo/clasificaciones")}>
+            <ArrowLeft />
+          </button>
+          <h1 className="font-bold text-xl">Administrar productos de la clasificación '{classification.name}'</h1>
+        </div>
 
-            aux = [...availableProducts]
-            const product = products.find((p)=>p.id===id)
-            if(product) aux.push(product)
-            setAvailableProducts(aux)
-        }else{
-            let aux = [...availableProducts]
-            aux = aux.filter((a)=>a.id!==id)
-            setAvailableProducts(aux)
+        <button onClick={fetchUpdate} className="hover:underline cursor-pointer disabled:cursor-not-allowed" disabled={loading}>Guardar cambios</button>
 
-            aux = [...selectedProducts]
-            const product = products.find((p)=>p.id===id)
-            if(product) aux.push(product)
-            setSelectedProducts(aux)
-        }
-    }
+        <div className="flex flex-row gap-5">
 
-    return (
-        <>
-            <NavBarCatalogue selected={"Clasificaciones"} />
-            <div className="flex flex-col gap-1 p-5">
-                <h1 className="font-bold text-xl">Gestionar productos de clasificación '{classification?.name}'</h1>
-                <div className="flex flex-row gap-10">
-                    <div className="flex flex-col gap-1">
-                        <h1 className="font-bold">Productos disponibles</h1>
-                        <p>Haga click para agregar productos a la clasificación.</p>
-                        <input placeholder="Buscar" value={availableProductSearch} onChange={(e)=>setAvailableProductSearch(e.target.value)}/>
-                        <div className="flex flex-col">
-                            {avProductsResults.map((ap,index) => (
-                                <button
-                                    onClick={()=>toggleProduct(ap.id)}
-                                    className={`${index===0 && "rounded-t-lg"} ${index===avProductsResults.length-1 && "rounded-b-lg"} ${index%2===0 ? "bg-zinc-50" : "bg-zinc-100"} border p-2 text-start cursor-pointer hover:bg-zinc-200 transition-all`}
-                                    key={ap.id}
-                                >
-                                    {ap.name}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                    <div className="flex flex-col gap-1">
-                        <h1 className="font-bold">Productos de la categoría</h1>
-                        <p>Haga click para quitar productos a la clasificación.</p>
-                        <input placeholder="Buscar" value={selectedProductSearch} onChange={(e)=>setSelectedProductSearch(e.target.value)}/>
-                        <div className="flex flex-col">
-                            {selProductsResults.map((sp,index) => (
-                                <button
-                                    onClick={()=>toggleProduct(sp.id)}
-                                    className={`${index===0 && "rounded-t-lg"} ${index===selProductsResults.length-1 && "rounded-b-lg"} ${index%2===0 ? "bg-zinc-50" : "bg-zinc-100"} border p-2 text-start cursor-pointer hover:bg-zinc-200 transition-all`}
-                                    key={sp.id}
-                                >
-                                    {sp.name}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-                <ConfirmationAssignProducts open={isConfirmationOpen} setOpen={setIsConfirmationOpen} classification={classification} selectedProducts={selectedProducts}/>
+          <div className="flex flex-col gap-1 w-1/2">
+            <h1 className="font-bold">Productos disponibles</h1>
+            <input className="border p-1 rounded-md" placeholder="Buscar..." value={avSearch} onChange={(e) => setAvSearch(e.target.value)} />
+            <p className="text-sm">{results.length} resultado(s)</p>
+
+            <div className="border p-2 border-zinc-300 rounded-md">
+              {results.sort((a, b) => a.name.localeCompare(b.name)).map((p, index) => (
+                <button
+                  onClick={() => toggleProduct(p.id)}
+                  key={p.id}
+                  disabled={loading}
+                  className={`${index !== results.length - 1 && "border-b border-b-zinc-300 pb-2"} ${index !== 0 && "pt-2"} cursor-pointer flex flex-row justify-between items-center w-full group disabled:cursor-not-allowed`}
+                >
+                  {p.name}
+                  <ChevronRight className="group-hover:opacity-100 opacity-0" />
+                </button>
+              ))}
             </div>
-            <button onClick={()=>setIsConfirmationOpen(true)} className="fixed left-1/2 bottom-5 bg-blue-500 hover:bg-blue-600 cursor-pointer rounded-md shadow-md py-1 px-3 text-white text-lg -translate-x-1/2">Guardar cambios</button>
-        </>
-    )
+          </div>
+
+          <div className="flex flex-col gap-1 w-1/2">
+            <h1 className="font-bold">Productos seleccionados</h1>
+            <input className="border p-1 rounded-md" placeholder="Buscar..." value={selSearch} onChange={(e) => setSelSearch(e.target.value)} />
+            <p className="text-sm">{selectedResults.length} resultado(s)</p>
+
+            <div className="border p-2 border-zinc-300 rounded-md grow">
+              {selectedResults.sort((a, b) => a.name.localeCompare(b.name)).map((p, index) => (
+                <div
+                  key={p.id}
+                  className={`${index !== selectedResults.length - 1 && "border-b border-b-zinc-300 pb-2"} ${index !== 0 && "pt-2"} flex flex-row justify-between items-center w-full`}
+                >
+                  {p.name}
+                  <div className="flex flex-row gap-1 items-center justify-center">
+
+                    <button onClick={() => toggleProduct(p.id)} disabled={loading} className="hover:bg-red-500/30 rounded-md w-6 h-6 flex items-center justify-center cursor-pointer disabled:cursor-not-allowed">
+                      <X color="red" className="w-5/6" />
+                    </button>
+
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </>
+
+  )
 }
 
 export default page

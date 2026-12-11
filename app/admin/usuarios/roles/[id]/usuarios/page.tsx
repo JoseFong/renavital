@@ -68,7 +68,7 @@ function page() {
     return (
         <>
             <UserNavBar selected="roles" />
-            <div className="flex flex-col gap-1 p-5">
+            <div className="flex flex-col gap-1 p-5 mt-15">
                 <div className="flex flex-row gap-2 items-center">
                     <button onClick={() => router.push("/admin/usuarios/roles")} className="cursor-pointer opacity-60 hover:opacity-100">
                         <ArrowLeft />

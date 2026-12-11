@@ -1,8 +1,12 @@
 import { assignCodeToPerson } from "@/controllers/codeController";
+import { getUserSession } from "@/middleware/session";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>}){
     try{
+        const session = await getUserSession(["Codes.ManagePersons"])
+        if(!session) throw new Error("No está autorizado.")
+
         const {id} = await params
         const idNum = Number(id)
 

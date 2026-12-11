@@ -1,4 +1,5 @@
 import { createRandomCode } from "@/lib/createCode";
+import { getNowFongFormat } from "@/lib/formatDate";
 import prisma from "@/lib/prisma";
 
 export async function createManyPatients(data: any) {
@@ -36,38 +37,7 @@ export async function createManyPatients(data: any) {
 }
 
 export async function createPatient(data: any) {
-    const now = new Date()
-    const dateString = now.getFullYear() + "-" + (now.getMonth() + 1).toString().padStart(2, "0") + "-" + (now.getDate()).toString().padStart(2, "0")
-
-    let exists = await prisma.patient.findFirst({
-        where: {
-            OR: [
-                {
-                    phone: data.phone
-                },
-                {
-                    secondaryPhone: data.phone
-                }
-            ]
-        }
-    })
-    if (exists) throw new Error("Ya existe otro paciente con ese número telefónico.")
-
-    if (data.secondaryPhone) {
-        exists = await prisma.patient.findFirst({
-            where: {
-                OR: [
-                    {
-                        phone: data.secondaryPhone
-                    },
-                    {
-                        secondaryPhone: data.secondaryPhone
-                    }
-                ]
-            }
-        })
-        if (exists) throw new Error("Ya existe otro paciente con ese número telefónico.")
-    }
+    let exists
 
     if (data.curp) {
         exists = await prisma.patient.findFirst({
@@ -87,30 +57,33 @@ export async function createPatient(data: any) {
             secondLastName: data.secondLastName,
 
             birthday: data.birthday,
+            registeredAt: getNowFongFormat(),
+
             gender: data.gender,
-            curp: data.curp,
-
-            email: data.email,
-            countryCode: data.countryCode,
-            phone: data.phone,
-            secondaryPhone: data.secondaryPhone,
-
             country: data.country,
             state: data.state,
             city: data.city,
             address: data.address,
 
+            curp: data.curp,
+            email: data.email,
+            countryCode: data.countryCode,
+            phone: data.phone,
+            secondaryPhone: data.secondaryPhone,
+
+            observations: data.observations,
+
             bloodType: data.bloodType,
             profession: data.profession,
             civilState: data.civilState,
             language: data.language,
-
-            observations: data.observations,
-
-            registeredAt: dateString,
             
+            canQuote: false,
             code: code,
-            canQuote: false
+            quoteCodeResetLife: 10,
+            lastCodeReset: getNowFongFormat(),
+
+            createdAt: getNowFongFormat()
         }
     })
 
@@ -255,6 +228,25 @@ export async function togglePatientCanQuote(id:number){
         },
         data: {
             canQuote: !patient.canQuote
+        }
+    })
+}
+
+export async function resetCode(id:number){
+    const patient = await prisma.patient.findUnique({
+        where: {
+            id: id
+        }
+    })
+    if(!patient) throw new Error("No se encontró el paciente.")
+
+    await prisma.patient.update({
+        where: {
+            id: id
+        },
+        data: {
+            code: createRandomCode(6),
+            lastCodeReset: getNowFongFormat()
         }
     })
 }

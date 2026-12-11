@@ -37,7 +37,7 @@ function page() {
 
     async function fetchProcedures() {
         try {
-            const response = await axios.get("/api/procedures")
+            const response = await axios.get("/api/procedures?active=true")
             setProcedures(response.data)
         } catch (e: any) {
             if (e.response && e.response.data && e.response.data.message) {
@@ -50,7 +50,7 @@ function page() {
 
     async function fetchAnesthesias() {
         try {
-            const response = await axios.get("/api/anesthesias")
+            const response = await axios.get("/api/anesthesias?active=true")
             setAnesthesias(response.data)
         } catch (e: any) {
             if (e.response && e.response.data && e.response.data.message) {
@@ -63,7 +63,7 @@ function page() {
 
     async function fetchStays() {
         try {
-            const response = await axios.get("/api/stays")
+            const response = await axios.get("/api/stays?active=true")
             setStays(response.data)
         } catch (e: any) {
             if (e.response && e.response.data && e.response.data.message) {
@@ -76,7 +76,7 @@ function page() {
 
     async function fetchCategories() {
         try {
-            const response = await axios.get("/api/categories")
+            const response = await axios.get("/api/categories?active=true")
             setCategories(response.data)
         } catch (e: any) {
             if (e.response && e.response.data && e.response.data.message) {

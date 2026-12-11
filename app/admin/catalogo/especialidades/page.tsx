@@ -1,4 +1,5 @@
 "use client"
+import NavBarCatalogue from "@/components/catalogue/NavBarCatalogue"
 import NavBarPersons from "@/components/persons/PersonsNavBar"
 import CreateSpecialty from "@/components/persons/specialties/CreateSpecialty"
 import ToggleSpecialtyStatus from "@/components/persons/specialties/ToggleSpecialtyStatus"
@@ -75,8 +76,8 @@ function page() {
 
     return (
         <>
-            <NavBarPersons selected="especialidades" />
-            <div className="flex flex-col gap-1 p-5">
+            <NavBarCatalogue selected="especialidades"/>
+            <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold">Especialidades</h1>
                 <button onClick={() => setIsCreateOpen(true)} className="underline cursor-pointer">Registrar</button>
                 <input placeholder="Buscar especialidades" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -96,8 +97,8 @@ function page() {
                                     <button onClick={()=>{setSelectedSpecialty(s); setIsToggleStatusOpen(true)}} className="underline cursor-pointer disabled:cursor-not-allowed">{s.active ? "Activo" : "Inactivo"}</button>
                                 </td>
                                 <td className="border p-1 gap-1">
-                                    <button onClick={() => router.push("/admin/personas/especialidades/" + s.id + "/medicos")} className="underline cursor-pointer">Ver médicos</button>{" "}
-                                    <button onClick={() => router.push("/admin/personas/especialidades/" + s.id + "/procedimientos")} className="underline cursor-pointer">Gestionar procedimientos</button>{" "}
+                                    <button onClick={() => router.push("/admin/catalogo/especialidades/" + s.id + "/medicos")} className="underline cursor-pointer">Ver médicos</button>{" "}
+                                    <button onClick={() => router.push("/admin/catalogo/especialidades/" + s.id + "/procedimientos")} className="underline cursor-pointer">Gestionar procedimientos</button>{" "}
                                     <button onClick={() => { setSelectedSpecialty(s); setIsUpdateOpen(true) }} className="underline cursor-pointer">Editar</button>{" "}
                                 </td>
                             </tr>

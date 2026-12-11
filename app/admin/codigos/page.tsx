@@ -66,7 +66,7 @@ function page() {
     return (
         <>
             <CodesNavBar selected="codigos" />
-            <div className="flex flex-col gap-1 p-5">
+            <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold text-xl">Códigos de descuento</h1>
                 <button className="underline cursor-pointer" onClick={()=>router.push("/admin/codigos/nuevo")}>Registrar nuevo código</button>
                 <table>

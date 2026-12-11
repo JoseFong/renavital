@@ -118,7 +118,7 @@ function page() {
     return (
         <>
             <NavBarPersons selected="pacientes" />
-            <div className="flex flex-col gap-1 p-5">
+            <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold text-xl">Nuevo paciente</h1>
                 <div className="shadow-xl rounded-xl flex flex-col gap-2 p-5">
                     <h1 className="font-bold text-lg">Información personal</h1>

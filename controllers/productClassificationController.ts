@@ -94,21 +94,6 @@ export async function deleteClassification(id: number) {
     })
 }
 
-export async function getProductsForClassification(id: number) {
-    return await prisma.product.findMany({
-        where: {
-            OR: [
-                {
-                    productClassificationId: id
-                },
-                {
-                    productClassificationId: null
-                }
-            ]
-        }
-    })
-}
-
 export async function assignProductsToClassification(id: number, productIds: number[]) {
     let exists = await prisma.productClassification.findFirst({
         where: {

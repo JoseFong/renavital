@@ -1,8 +1,12 @@
 import { deleteMedicalProcedure, getMedicalProcedureById, updateMedicalProcedure, updateMedicalProcedureStatus } from "@/controllers/medicalProcedureController"
+import { getUserSession } from "@/middleware/session"
 import { NextRequest, NextResponse } from "next/server"
 
 export async function GET(req:NextRequest,{params}:{params:Promise<{id:string}>}){
     try{    
+        const session = await getUserSession(["MedicalProcedures.Read"])
+        if(!session) throw new Error("No está autorizado.")
+
         const {id} = await params
         const idNum = Number(id)
 
@@ -16,6 +20,9 @@ export async function GET(req:NextRequest,{params}:{params:Promise<{id:string}>}
 
 export async function PATCH(req:NextRequest,{params}:{params:Promise<{id:string}>}){
     try{    
+        const session = await getUserSession(["MedicalProcedures.Update"])
+        if(!session) throw new Error("No está autorizado.")
+
         const {id} = await params
         const idNum = Number(id)
 
@@ -31,6 +38,9 @@ export async function PATCH(req:NextRequest,{params}:{params:Promise<{id:string}
 
 export async function PUT(req:NextRequest,{params}:{params:Promise<{id:string}>}){
     try{    
+        const session = await getUserSession(["MedicalProcedures.Activate"])
+        if(!session) throw new Error("No está autorizado.")
+
         const {id} = await params
         const idNum = Number(id)
 
@@ -44,6 +54,9 @@ export async function PUT(req:NextRequest,{params}:{params:Promise<{id:string}>}
 
 export async function DELETE(req:NextRequest,{params}:{params:Promise<{id:string}>}){
     try{    
+        const session = await getUserSession(["MedicalProcedures.Create"])
+        if(!session) throw new Error("No está autorizado.")
+
         const {id} = await params
         const idNum = Number(id)
 

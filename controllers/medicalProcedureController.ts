@@ -69,6 +69,16 @@ export async function createMedicalProcedure(data: any) {
         })
     }
 
+    if (data.specialtyIds && data.specialtyIds.length > 0) {
+        await prisma.medicalProcedureSpecialty.createMany({
+            data: data.specialtyIds.map((si: number) => ({
+                specialtyId: si,
+                medicalProcedureId: created.id,
+                createdAt: getNowFongFormat()
+            }))
+        })
+    }
+
     return created
 }
 
@@ -106,16 +116,6 @@ export async function updateMedicalProcedure(id: number, data: any) {
             name: data.name,
             code: data.code
         }
-    })
-}
-
-export async function createManyMedicalProcedures(data: any) {
-    await prisma.medicalProcedure.createMany({
-        data: data.map((d: any) => ({
-            code: d.code,
-            name: d.name,
-            active: true
-        }))
     })
 }
 
@@ -306,4 +306,39 @@ export async function deleteMedicalProcedure(id:number){
             id: id
         }
     })
+}
+
+export async function getActiveMedicalProcedures(){
+    const medicalProcedures = await prisma.medicalProcedure.findMany({
+        where: {
+            active: true
+        },
+        include: {
+            medicalProcedureConfigurations: {
+                include: {
+                    configuration: {
+                        include: {
+                            procedure: true,
+                            anesthesia: true,
+                            stay: true
+                        }
+                    }
+                }
+            },
+            medicalProcedureSpecialties: {
+                include: {
+                    specialty: true
+                }
+            },
+            defaultConfiguration: {
+                include: {
+                    procedure: true,
+                    anesthesia: true,
+                    stay: true
+                }
+            }
+        }
+    })
+
+    return medicalProcedures
 }

@@ -4,6 +4,7 @@ import CreateCategoryModal from "@/components/catalogue/Category/CreateCategoryM
 import UpdateCategoryModal from "@/components/catalogue/Category/UpdateCategoryModal"
 import UpdateStatusCategory from "@/components/catalogue/Category/UpdateStatusCategory"
 import NavBarCatalogue from "@/components/catalogue/NavBarCatalogue"
+import NavBarConfig from "@/components/configurationsCot/NavBarConfig"
 import UndoCreate from "@/components/public/UndoCreate"
 import axios from "axios"
 import { useRouter } from "next/navigation"
@@ -67,7 +68,7 @@ function page() {
 
   return (
     <div>
-      <NavBarCatalogue selected="Conceptos" />
+      <NavBarConfig selected="conceptos" />
       <div className="p-5">
         <p className="font-bold">Conceptos de productos</p>
         {categories.length} resultados

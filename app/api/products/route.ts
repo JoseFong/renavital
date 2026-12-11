@@ -13,7 +13,8 @@ export async function GET(req: NextRequest) {
         if (active === "true") {
             const session = await getUserSession([
                 "Products.Read",
-                "Categories.ManageProducts"
+                "Categories.ManageProducts",
+                "Classifications.ManageProducts"
             ])
             if (!session) throw new Error("No está autorizado.")
 

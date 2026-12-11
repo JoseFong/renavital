@@ -36,7 +36,7 @@ function page() {
 
     async function fetchDoctors() {
         try {
-            const response = await axios.get("/api/doctors")
+            const response = await axios.get("/api/doctors?active=true")
             setDoctors(response.data)
         } catch (e: any) {
             toast.error(e.response?.data?.message ?? e.message)
@@ -189,7 +189,7 @@ function page() {
     return (
         <>
             <CodesNavBar selected="codigos" />
-            <div className="flex flex-col gap-1 p-5">
+            <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold text-xl">Registrar nuevo código de descuento</h1>
                 <label className="font-bold">Código<span className="text-red-500 font-bold">*</span></label>
                 <input placeholder="Código" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />

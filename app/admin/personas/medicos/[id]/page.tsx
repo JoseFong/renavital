@@ -40,7 +40,7 @@ function page() {
         <>
             <NavBarPersons selected={"medicos"} />
 
-            <div className="flex flex-col gap-1 p-5">
+            <div className="flex flex-col gap-1 p-5 mt-15">
 
                 <button
                     onClick={() => router.push("/admin/personas/medicos")}

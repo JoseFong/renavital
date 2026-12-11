@@ -35,7 +35,7 @@ function page() {
     return (
         <>
             <CodesNavBar selected="codigos" />
-            <div className="flex flex-col gap-1 p-5">
+            <div className="flex flex-col gap-1 p-5 mt-15">
                 <button onClick={() => router.push("/admin/codigos")} className="underline cursor-pointer">Regresar a códigos</button>
                 <h1 className="font-bold text-lg">Información del código '{code?.code}'</h1>
                 <p>[{code?.valid ? "🟢 ACTIVO" : "🔴 INACTIVO"}]</p>

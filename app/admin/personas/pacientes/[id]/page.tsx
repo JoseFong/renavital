@@ -38,8 +38,8 @@ function page() {
 
     return (
         <>
-            <NavBarPersons selected={"pacientes"} />
-            <div className="flex flex-col gap-1 p-5">
+            <NavBarPersons selected="pacientes" />
+            <div className="flex flex-col gap-1 p-5 mt-15">
                 <button onClick={() => router.push("/admin/personas/pacientes")} className="underline cursor-pointer">Regresar</button>
                 <div className="flex flex-row w-full">
                     <p className="grow">{patient?.firstName}{" "}{patient?.lastName}{" "}{patient?.secondLastName??""}</p>

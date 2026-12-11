@@ -1,86 +1,130 @@
 "use client"
-import { Anesthesia, Procedure, Stay } from "@/app/generated/prisma/client"
-import NavBarCatalogue from "@/components/catalogue/NavBarCatalogue"
-import { ConfigurationInfo } from "@/lib/types"
-import axios from "axios"
-import { useRouter } from "next/navigation"
-import { useEffect, useRef, useState } from "react"
-import toast from "react-hot-toast"
+
+import { Anesthesia, Procedure, Specialty, Stay } from '@/app/generated/prisma/client'
+import NavBarCatalogue from '@/components/catalogue/NavBarCatalogue'
+import { normalizeText } from '@/lib/normalizeText'
+import { ConfigurationInfo } from '@/lib/types'
+import axios, { spread } from 'axios'
+import { ArrowLeft, ChevronRight, X } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
+import toast from 'react-hot-toast'
 
 function page() {
-    const router = useRouter()
-
     const loaded = useRef(false)
-
     const [loading, setLoading] = useState(false)
 
-    const [configurations, setConfigurations] = useState<ConfigurationInfo[]>([])
-    const [procedures, setProcedures] = useState<Procedure[]>([])
-    const [anesthesias, setAnesthesias] = useState<Anesthesia[]>([])
-    const [stays, setStays] = useState<Stay[]>([])
+    const router = useRouter()
 
-    const [name, setName] = useState("")
-    const [code, setcode] = useState("")
+    const [configurations, setConfigurations] = useState<ConfigurationInfo[]>([])
+    const [anesthesias, setAnesthesias] = useState<Anesthesia[]>([])
+    const [procedures, setProcedures] = useState<Procedure[]>([])
+    const [stays, setStays] = useState<Stay[]>([])
+    const [specialties, setSpecialties] = useState<Specialty[]>([])
+
+    const [selectedProcedure, setSelectedProcedure] = useState<number>(-1)
+    const [selectedAnesthesia, setSelectedAnesthesia] = useState<number>(-1)
+    const [selectedStay, setSelectedStay] = useState<number>(-1)
+
+    const [selectedSpecialties, setSelectedSpecialties] = useState<number[]>([])
     const [selectedConfigurations, setSelectedConfigurations] = useState<number[]>([])
 
-    const [selectedProcedure, setSelectedProcedure] = useState("")
-    const [selectedAnesthesia, setSelectedAnesthesia] = useState("")
-    const [selectedStay, setSelectedStay] = useState("")
+    const [spSearch, setSpSearch] = useState("")
 
-    const [selectedDefaultConfiguration, setSelectedDefaultConfiguration] = useState("")
+    const [showingSpecialties, setShowingSpecialties] = useState(false)
+    const [showingConfigurations, setShowingConfigurations] = useState(false)
 
-    async function fetchInformation() {
+    const [defaultConfigurationId, setDefaultConfigurationId] = useState<number>(-1)
+
+    const initialMedicalProcedure = {
+        code: "",
+        name: ""
+    }
+
+    const [medicalProcedure, setMedicalProcedure] = useState<{
+        code: string,
+        name: string,
+    }>(initialMedicalProcedure)
+
+    async function fetchInitialInfo() {
         try {
-            const response = await axios.get("/api/medicalProcedures/create")
-            setConfigurations(response.data.configurations)
-            setProcedures(response.data.procedures)
-            setAnesthesias(response.data.anesthesias)
-            setStays(response.data.stays)
+            setLoading(true)
+
+            const response = await axios.get("/api/medicalProcedures/initialInfo")
+            const data = response.data
+
+            setConfigurations(data.configurations)
+            setSpecialties(data.specialties)
+            setProcedures(data.procedures)
+            setAnesthesias(data.anesthesias)
+            setStays(data.stays)
+
+            setLoading(false)
         } catch (e: any) {
+            setLoading(false)
             toast.error(e.response?.data?.message ?? e.message)
         }
     }
 
     useEffect(() => {
         if (loaded.current) return
-        fetchInformation()
+        fetchInitialInfo()
         loaded.current = true
     }, [])
 
-    function toggleSelection(id: number) {
-        let aux = [...selectedConfigurations]
-        if (selectedConfigurations.includes(id)) {
-            aux = selectedConfigurations.filter((sc) => sc !== id)
+    function handleChange(e: any) {
+        setMedicalProcedure((prev) => ({
+            ...prev,
+            [e.target.name]: e.target.value
+        }))
+    }
+
+    function handleBlur(e: any) {
+        setMedicalProcedure((prev) => ({
+            ...prev,
+            [e.target.name]: e.target.value.toUpperCase()
+        }))
+    }
+
+    let spResults = specialties.filter((s) => !selectedSpecialties.includes(s.id))
+    if (spSearch.trim() !== "") {
+        let s = normalizeText(spSearch)
+        spResults = spResults.filter((sp) => normalizeText(sp.name).includes(s))
+    }
+
+    let configResults = configurations.filter((c) => !selectedConfigurations.includes(c.id))
+    if (selectedProcedure !== -1) {
+        configResults = configResults.filter((c) => c.procedureId === selectedProcedure)
+    }
+    if (selectedAnesthesia !== -1) {
+        configResults = configResults.filter((c) => c.anesthesiaId === selectedAnesthesia)
+    }
+    if (selectedStay !== -1) {
+        configResults = configResults.filter((c) => c.stayId === selectedStay)
+    }
+
+    function toggleSpecialty(id: number) {
+        let aux = [...selectedSpecialties]
+
+        if (aux.includes(id)) {
+            aux = aux.filter((a) => a !== id)
         } else {
             aux.push(id)
         }
-        setSelectedConfigurations(aux)
+
+        setSelectedSpecialties(aux)
     }
 
-    let configurationResults = [...configurations]
-    if (selectedProcedure !== "") {
-        configurationResults = configurationResults.filter((cr) => cr.procedureId === Number(selectedProcedure))
-    }
-    if (selectedAnesthesia !== "") {
-        configurationResults = configurationResults.filter((cr) => cr.anesthesiaId === Number(selectedAnesthesia))
-    }
-    if (selectedStay !== "") {
-        configurationResults = configurationResults.filter((cr) => cr.stayId === Number(selectedStay))
-    }
-
-    function selectAll() {
+    function toggleConfiguration(id: number) {
         let aux = [...selectedConfigurations]
 
-        if (configurationResults.every((cr) => selectedConfigurations.includes(cr.id))) {
-            configurationResults.forEach((cr) => {
-                aux = aux.filter((id) => id !== cr.id)
-            })
+        if (aux.includes(id)) {
+            aux = aux.filter((a) => a !== id)
+            if (defaultConfigurationId === id) {
+                setDefaultConfigurationId(-1)
+            }
         } else {
-            configurationResults.forEach((cr) => {
-                if (!selectedConfigurations.includes(cr.id)) {
-                    aux.push(cr.id)
-                }
-            })
+            aux.push(id)
         }
 
         setSelectedConfigurations(aux)
@@ -89,101 +133,164 @@ function page() {
     async function fetchCreate() {
         try {
             setLoading(true)
-            toast.loading("Cargando...", { id: "1" })
+            toast.loading("Creando...")
 
-            if (code.trim() === "" || name.trim() === "") throw new Error("Complete todos los datos obligatorios.")
+            if (medicalProcedure.code.trim() === "") throw new Error("Ingrese un código para el procedimiento.")
+            if (medicalProcedure.name.trim() === "") throw new Error("Ingrese un nombre para el procedimiento.")
+
+            if (selectedSpecialties.length === 0) throw new Error("Seleccione al menos una especialidad.")
+            if (selectedConfigurations.length === 0) throw new Error("Seleccione al menos una configuración.")
+
+            if (defaultConfigurationId === -1) throw new Error("Seleccione una configuración predeterminada.")
 
             const data = {
-                code: code.trim(),
-                name: name.trim(),
+                code: medicalProcedure.code,
+                name: medicalProcedure.name,
+                defaultConfigurationId: Number(defaultConfigurationId),
                 configurationIds: selectedConfigurations,
-                defaultConfigurationId: Number(selectedDefaultConfiguration)
+                specialtyIds: selectedSpecialties
             }
 
             const response = await axios.post("/api/medicalProcedures", data)
 
             setLoading(false)
             toast.dismissAll()
-            router.push("/admin/catalogo/procedimientos?success=true&created="+response.data.id)
+            router.push("/admin/catalogo/procedimientos?success=true&created=" + response.data.id)
         } catch (e: any) {
             setLoading(false)
-            toast.error(e.response?.data?.message ?? e.message, { id: "1" })
+            toast.dismissAll()
+            toast.error(e.response?.data?.message ?? e.message)
         }
     }
 
     return (
         <>
-            <NavBarCatalogue selected="procedimientos" />
-            <div className="flex flex-col gap-1 p-5">
-                <h1 className="font-bold text-lg">Nuevo procedimiento médico específico</h1>
-                <button disabled={loading} onClick={fetchCreate} className="underline cursor-pointer disabled:cursor-not-allowed">Registrar</button>
-                <button disabled={loading} onClick={() => router.push("/admin/catalogo/procedimientos")} className="underline cursor-pointer disabled:cursor-not-allowed">Regresar</button>
-                <label className="font-bold">Código<span className="text-red-500 font-bold">*</span></label>
-                <input placeholder="Código" value={code} onChange={(e) => setcode(e.target.value.toUpperCase())} />
-                <label className="font-bold">Nombre<span className="text-red-500 font-bold">*</span></label>
-                <input placeholder="Nombre" value={name} onChange={(e) => setName(e.target.value.toUpperCase())} />
+            <NavBarCatalogue selected='procedimientos'/>
+            <div className='flex flex-col gap-1 p-5 mt-15'>
+                <div className='flex flex-row gap-1 items-center'>
+                    <button disabled={loading} onClick={() => router.push("/admin/catalogo/procedimientos")} className='disabled:cursor-not-allowed cursor-pointer opacity-60 hover:opacity-100'>
+                        <ArrowLeft />
+                    </button>
+                    <h1 className='font-bold text-xl'>Nuevo Procedimiento</h1>
+                </div>
 
-                <label className="font-bold">Configuración predeterminada</label>
-                <select className="border p-1" value={selectedDefaultConfiguration} onChange={(e) => setSelectedDefaultConfiguration(e.target.value.toString())}>
-                    <option value={""}>Seleccionar configuración predeterminada</option>
-                    {configurations.filter((c) => selectedConfigurations.includes(c.id)).map((c) => (
-                        <option key={c.id} value={c.id}>
-                            {c.procedure.shortForm}{" · "}{c.anesthesia.shortForm}{" · "}{c.stay.shortForm}
-                        </option>
-                    ))}
-                </select>
+                <button disabled={loading} onClick={fetchCreate} className='hover:underline disabled:cursor-not-allowed cursor-pointer'>Guardar</button>
 
-                <label className="font-bold">Agregar configuraciones</label>
+                <h1 className='font-bold text-lg mt-3'>Información del procedimiento médico</h1>
+                <div className='p-2 border border-zinc-300 rounded-md flex flex-col gap-1'>
+                    <label className='font-bold'>Código</label>
+                    <input className='p-1 border border-zinc-300 rounded-md' placeholder='Código' value={medicalProcedure.code} onChange={handleChange} name="code" onBlur={handleBlur} />
 
-                <p>({selectedConfigurations.length}) {selectedConfigurations.length === 1 ? "configuración seleccionada." : "configuraciones seleccionadas."}</p>
+                    <label className='font-bold'>Código</label>
+                    <input className='p-1 border border-zinc-300 rounded-md' placeholder='Nombre del procedimiento' value={medicalProcedure.name} onChange={handleChange} name="name" onBlur={handleBlur} />
+                </div>
 
-                <div className="flex flex-row gap-5">
-                    <div className="flex flex-col gap-1 border p-1">
-                        <label className="font-bold">Tipo de procedimiento</label>
-                        <select value={selectedProcedure} onChange={(e) => setSelectedProcedure(e.target.value)}>
-                            <option value={""}>-</option>
-                            {procedures.map((p) => (
-                                <option key={p.id} value={p.id}>{p.shortForm}</option>
-                            ))}
-                        </select>
+                <button onClick={() => setShowingSpecialties(!showingSpecialties)} className='flex flex-row gap-2 cursor-pointer items-center'>
+                    <h1 className='font-bold text-lg mt-3'>Especialidades</h1>
+                    <ChevronRight className={`${showingSpecialties && "rotate-90"} transition-all`} />
+                </button>
+                <p className='text-sm'>{selectedSpecialties.length} seleccionada(s).</p>
+
+                <div className={` transition-[max-height] flex flex-row gap-5 rounded-md border-zinc-300 ${showingSpecialties ? "border  p-2 max-h-250 overflow-y-scroll" : "overflow-hidden max-h-0 pointer-events-none"}`}>
+                    <div className='flex flex-col gap-1 w-1/2'>
+                        <h1 className='font-bold'>Especialidades disponibles</h1>
+                        <input className='border border-zinc-300 p-1 rounded-md' placeholder='Buscar...' value={spSearch} onChange={(e) => setSpSearch(e.target.value)} />
+                        {spResults.map((s) => (
+                            <button onClick={() => toggleSpecialty(s.id)} key={s.id} className='cursor-pointer group flex flex-row gap-1'>
+                                <p>{s.name}</p>
+                                <ChevronRight className='group-hover:opacity-100 opacity-0' />
+                            </button>
+                        ))}
                     </div>
-                    <div className="flex flex-col gap-1 p-1 border">
-                        <label className="font-bold">Tipo de anestesia</label>
-                        <select value={selectedAnesthesia} onChange={(e) => setSelectedAnesthesia(e.target.value)}>
-                            <option value={""}>-</option>
-                            {anesthesias.map((a) => (
-                                <option key={a.id} value={a.id}>{a.shortForm}</option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className="flex flex-col gap-1 p-1 border">
-                        <label className="font-bold">Tipo de estancia</label>
-                        <select value={selectedStay} onChange={(e) => setSelectedStay(e.target.value)}>
-                            <option value={""}>-</option>
-                            {stays.map((s) => (
-                                <option key={s.id} value={s.id}>{s.shortForm}</option>
-                            ))}
-                        </select>
+
+                    <div className={`flex flex-col gap-1 w-1/2`}>
+                        <h1 className='font-bold'>Especialidades seleccionadas</h1>
+                        {specialties.filter((s) => selectedSpecialties.includes(s.id)).map((s) => (
+                            <button onClick={() => toggleSpecialty(s.id)} key={s.id} className='cursor-pointer group flex flex-row gap-1'>
+                                <p>{s.name}</p>
+                                <X className='group-hover:opacity-100 opacity-0' />
+                            </button>
+                        ))}
                     </div>
                 </div>
 
-                <div className="flex flex-col p-2 border">
-                    {configurationResults.length > 0 ?
-                        <button disabled={loading} onClick={selectAll} className="underline cursor-pointer disabled:cursor-pointer">
-                            {configurationResults.every((cr) => selectedConfigurations.includes(cr.id)) ? "Deseleccionar todas" : "Seleccionar todas"}
-                        </button>
-                        :
-                        <p>No se encontraron resultados</p>
-                    }
-                    {configurationResults.map((cr) => (
-                        <button disabled={loading} key={cr.id} onClick={() => toggleSelection(cr.id)} className="flex flex-row gap-1 hover:cursor-pointer disabled:cursor-not-allowed">
-                            <input type="checkbox" checked={selectedConfigurations.includes(cr.id)} readOnly />
-                            {cr.procedure.shortForm}{" · "}{cr.anesthesia.shortForm}{" · "}{cr.stay.shortForm}
-                        </button>
-                    ))}
-                </div>
+                <button onClick={() => setShowingConfigurations(!showingConfigurations)} className='flex flex-row gap-1 cursor-pointer items-center'>
+                    <h1 className='font-bold text-lg mt-3'>Configuraciones</h1>
+                    <ChevronRight className={`${showingConfigurations && "rotate-90"} transition-all`} />
+                </button>
+
+
+                <p className='text-sm'>{selectedConfigurations.length} seleccionada(s).</p>
+
+                {showingConfigurations &&
+                    <div className='border border-zinc-300 rounded-md p-2 flex flex-col gap-2'>
+
+                        <label className='font-bold'>Filtros</label>
+
+                        <div className='flex flex-row gap-1'>
+                            <div className='flex flex-col'>
+                                <label className='font-bold text-sm'>Tipo de procedimiento</label>
+                                <select value={selectedProcedure} onChange={(e) => setSelectedProcedure(Number(e.target.value))} className='p-1 border border-zinc-300 rounded-md'>
+                                    <option value={-1}>Seleccione una opción</option>
+                                    {procedures.map((p) => (
+                                        <option key={p.id} value={p.id}>{p.shortForm}</option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div className='flex flex-col'>
+                                <label className='font-bold text-sm'>Tipo de anestesia</label>
+                                <select value={selectedAnesthesia} onChange={(e) => setSelectedAnesthesia(Number(e.target.value))} className='p-1 border border-zinc-300 rounded-md'>
+                                    <option value={-1}>Seleccione una opción</option>
+                                    {anesthesias.map((a) => (
+                                        <option key={a.id} value={a.id}>{a.shortForm}</option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div className='flex flex-col'>
+                                <label className='font-bold text-sm'>Tipo de estancia</label>
+                                <select value={selectedStay} onChange={(e) => setSelectedStay(Number(e.target.value))} className='p-1 border border-zinc-300 rounded-md'>
+                                    <option value={-1}>Seleccione una opción</option>
+                                    {stays.map((s) => (
+                                        <option key={s.id} value={s.id}>{s.shortForm}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div className='flex flex-row gap-5'>
+                            <div className='flex flex-col gap-1 w-1/2'>
+                                <h1 className='font-bold'>Configuraciones disponibles</h1>
+                                {configResults.map((c) => (
+                                    <button onClick={() => toggleConfiguration(c.id)} key={c.id} className='flex flex-row gap-1 cursor-pointer group'>
+                                        <p>{c.procedure.shortForm}{" · "}{c.anesthesia.shortForm}{" · "}{c.stay.shortForm}</p>
+                                        <ChevronRight className='group-hover:opacity-100 opacity-0' />
+                                    </button>
+                                ))}
+                            </div>
+
+                            <div className='flex flex-col gap-1 w-1/2'>
+                                <h1 className='font-bold'>Configuraciones seleccionadas</h1>
+                                <p className='text-sm'>Seleccione una configuración como predeterminada</p>
+                                {configurations.filter((c) => selectedConfigurations.includes(c.id)).map((c) => (
+                                    <div key={c.id} className='flex flex-row gap-1 items-center'>
+                                        <input type="checkbox" checked={defaultConfigurationId === c.id} onChange={(e) => setDefaultConfigurationId(Number(c.id))} />
+                                        <button onClick={() => toggleConfiguration(c.id)} className='flex flex-row gap-1 cursor-pointer group'>
+                                            <p>{c.procedure.shortForm}{" · "}{c.anesthesia.shortForm}{" · "}{c.stay.shortForm}</p>
+                                            <X className='group-hover:opacity-100 opacity-0' />
+                                        </button>
+                                    </div>
+
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                }
+
             </div>
         </>
+
     )
 }
 

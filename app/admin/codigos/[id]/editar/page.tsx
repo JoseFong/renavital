@@ -113,7 +113,7 @@ function page() {
     return (
         <>
             <CodesNavBar selected="codigos" />
-            <div className="flex flex-col gap-1 p-5">
+            <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold text-xl">Editar detalles del código '{code?.code}'</h1>
 
                 <label className="font-bold">Tipo de descuento<span className="text-red-500 font-bold">*</span></label>

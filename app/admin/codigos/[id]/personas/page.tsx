@@ -141,7 +141,7 @@ function page() {
     return (
         <>
             <CodesNavBar selected="codigos" />
-            <div className="flex flex-col gap-1 p-5">
+            <div className="flex flex-col gap-1 p-5 mt-15">
                 <button onClick={() => router.push("/admin/codigos/" + id)} className="underline cursor-pointer">Regresar</button>
                 <h1 className="font-bold text-lg">Personas que pueden usar el código '{code.code}'</h1>
                 <button disabled={loading} onClick={fetchUpdate} className="underline cursor-pointer disabled:cursor-not-allowed">Guardar cambios</button>

@@ -293,3 +293,11 @@ export async function resetPasswordLink(id:number){
         }
     })
 }
+
+export async function getActiveUsers(){
+    const users = await prisma.user.findMany({
+        where: {
+            active: true
+        }
+    })
+}

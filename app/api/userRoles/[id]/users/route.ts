@@ -1,8 +1,12 @@
 import { assignUsersToUserRole, unassignUserFromUserRole } from "@/controllers/userRoleController";
+import { getUserSession } from "@/middleware/session";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>}){
     try{
+        const session = await getUserSession(["UserRoles.ManageUsers"])
+        if(!session) throw new Error("No está autorizado.")
+
         const {id} = await params
         const idNum = Number(id)
 
@@ -16,12 +20,16 @@ export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>
     }
 }
 
-export async function PATCH(req:NextRequest,{params}:{params:Promise<{id:string}>}){
+export async function DELETE(req:NextRequest,{params}:{params:Promise<{id:string}>}){
     try{
+        const session = await getUserSession(["UserRoles.ManageUsers"])
+        if(!session) throw new Error("No está autorizado.")
+
         const {id} = await params
         const idNum = Number(id)
 
         const data = await req.json()
+        const userId = data.userId
 
         await unassignUserFromUserRole(data.userId,idNum) 
 

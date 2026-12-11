@@ -258,7 +258,7 @@ function page() {
     return (
         <>
             <ScheduleNavBar selected="calendario" />
-            <div className="flex flex-col gap-1 p-5">
+            <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold text-lg">Registrar nuevo evento</h1>
 
                 <button onClick={() => router.push("/admin/agenda/calendario")} disabled={loading} className="underline cursor-pointer">Regresar</button>

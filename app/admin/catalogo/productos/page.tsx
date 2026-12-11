@@ -3,10 +3,8 @@ import { getUserSession } from "@/middleware/session"
 import { redirect } from "next/navigation"
 
 async function page() {
-  const session = await getUserSession()
+  const session = await getUserSession(["Products.Read"])
   if(!session) redirect("/login")
-  if(!session.role.permissions.includes("Product.Read")) redirect("/not_authorized")
-
   return (
     <ProductsMainPage />
   )

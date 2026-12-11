@@ -197,8 +197,8 @@ function ProductsMainPage() {
 
   return (
     <div>
-      <NavBarCatalogue selected="Productos" />
-      <div className="p-5 flex flex-col gap-1">
+      <NavBarCatalogue selected="productos" />
+      <div className="p-5 flex flex-col gap-1 mt-15">
         <h1 className="font-bold">Productos</h1>
         <button onClick={goToNew} className="underline cursor-pointer">Registrar nuevo</button>
         <input placeholder="Búsqueda" value={search} onChange={(e) => setSearch(e.target.value.toUpperCase())} />

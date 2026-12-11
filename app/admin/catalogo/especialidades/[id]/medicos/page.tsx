@@ -1,9 +1,11 @@
 "use client"
-import { Doctor } from "@/app/generated/prisma/client"
-import NavBarPersons from "@/components/persons/PersonsNavBar"
+
+import { Category, MedicalProcedure, Product, ProductCategory, ProductClassification, Specialty } from "@/app/generated/prisma/client"
+import NavBarCatalogue from "@/components/catalogue/NavBarCatalogue"
 import { normalizeText } from "@/lib/normalizeText"
-import { DoctorInfo, SpecialtyInfo } from "@/lib/types"
+import { CategoryInfo, DoctorInfo, MedicalProcedureInfo, ProductCategoryInfo, ProductInfo } from "@/lib/types"
 import axios from "axios"
+import { ArrowLeft, ChevronRight, X } from "lucide-react"
 import { useParams, useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
@@ -11,159 +13,178 @@ import toast from "react-hot-toast"
 function page() {
     const params = useParams()
     const id = params.id
-    const idNum = Number(id)
 
     const loaded = useRef(false)
 
+    const [loading, setLoading] = useState(false)
+
     const router = useRouter()
 
-    const [loading,setLoading] = useState(false)
-
-    const [specialty, setSpecialty] = useState<SpecialtyInfo>()
+    const [specialty, setSpecialty] = useState<Specialty>()
     const [doctors, setDoctors] = useState<DoctorInfo[]>([])
+    const [selectedDoctors, setSelectedDoctors] = useState<number[]>([])
 
-    const [availableDoctors, setAvailableDoctors] = useState<DoctorInfo[]>([])
-    const [selectedDoctors, setSelectedDoctors] = useState<DoctorInfo[]>([])
-
-    const [availableDoctorsSearch, setAvailableDoctorsSearch] = useState("")
-    const [selectedDoctorsSearch, setSelectedDoctorsSearch] = useState("")
+    const [avSearch, setAvSearch] = useState("")
+    const [selSearch, setSelSearch] = useState("")
 
     async function fetchSpecialty() {
         try {
+            setLoading(true)
+
             const response = await axios.get("/api/specialties/" + id)
             setSpecialty(response.data)
+
+            setLoading(false)
         } catch (e: any) {
-            if (e.response && e.response.data && e.response.data.message) {
-                toast.error(e.response.data.message)
-            } else {
-                toast.error(e.message)
-            }
+            setLoading(false)
+            toast.error(e.response?.data?.message ?? e.message)
         }
     }
 
     async function fetchDoctors() {
         try {
-            const response = await axios.get("/api/doctors")
+            setLoading(true)
+
+            const response = await axios.get("/api/doctors?active=true")
             setDoctors(response.data)
+
+            const data: DoctorInfo[] = response.data
+            let aux = data.filter((d) => d.doctorSpecialties.some((ds) => ds.specialtyId === Number(id))).map((d) => d.id)
+            setSelectedDoctors(aux)
+
+            setLoading(false)
         } catch (e: any) {
-            if (e.response && e.response.data && e.response.data.message) {
-                toast.error(e.response.data.message)
-            } else {
-                toast.error(e.message)
-            }
+            setLoading(false)
+            toast.error(e.response?.data?.message ?? e.message)
         }
     }
 
     useEffect(() => {
         if (loaded.current) return
+
         fetchDoctors()
         fetchSpecialty()
+
         loaded.current = true
     }, [])
 
-    useEffect(() => {
-        let aux
-        aux = doctors.filter((d) => d.doctorSpecialties.some((ds) => ds.specialtyId === idNum))
-        setSelectedDoctors(aux)
-        aux = doctors.filter((d) => !d.doctorSpecialties.some((ds) => ds.specialtyId === idNum))
-        setAvailableDoctors(aux)
-    }, [doctors])
 
-    function toggleDoctor(d: DoctorInfo) {
-        let aux
-        if (selectedDoctors.includes(d)) {
-            aux = selectedDoctors.filter((sd) => sd !== d)
-            setSelectedDoctors(aux)
 
-            aux = [...availableDoctors]
-            aux.push(d)
-            setAvailableDoctors(aux)
+    let results = doctors.filter((p) => !selectedDoctors.includes(p.id))
+    if (avSearch.trim() !== "") {
+        let s = normalizeText(avSearch)
+        results = results.filter((r) => {
+            const fullN = normalizeText(r.firstName + " " + r.lastName + " " + (r.secondLastName ?? ""))
+            if (fullN.includes(s)) return r
+        })
+    }
+
+    let selectedResults = doctors.filter((p) => selectedDoctors.includes(p.id))
+    if (selSearch.trim() !== "") {
+        let s = normalizeText(selSearch)
+        results = results.filter((r) => {
+            const fullN = normalizeText(r.firstName + " " + r.lastName + " " + (r.secondLastName ?? ""))
+            if (fullN.includes(s)) return r
+        })
+    }
+
+    function toggleDoctor(id: number) {
+        let aux = [...selectedDoctors]
+        if (aux.includes(id)) {
+            aux = aux.filter((a) => a !== id)
         } else {
-            aux = availableDoctors.filter((sd) => sd !== d)
-            setAvailableDoctors(aux)
-
-            aux = [...selectedDoctors]
-            aux.push(d)
-            setSelectedDoctors(aux)
+            aux.push(id)
         }
-    }
-
-    let adResults = availableDoctors
-    let sdResults = selectedDoctors
-
-    if (availableDoctorsSearch.trim() === "") {
-        adResults = availableDoctors
-    } else {
-        let search = normalizeText(availableDoctorsSearch.trim().toUpperCase())
-        adResults = availableDoctors.filter((ad) => {
-            let n = normalizeText(ad.firstName.toUpperCase() + " " + ad.lastName.toUpperCase() + " " + (ad.secondLastName ?? ""))
-            return n.includes(search)
-        })
-    }
-
-    if (selectedDoctorsSearch.trim() === "") {
-        sdResults = selectedDoctors
-    } else {
-        let search = normalizeText(selectedDoctorsSearch.trim().toUpperCase())
-        sdResults = selectedDoctors.filter((ad) => {
-            let n = normalizeText(ad.firstName.toUpperCase() + " " + ad.lastName.toUpperCase() + " " + (ad.secondLastName ?? ""))
-            return n.includes(search)
-        })
+        setSelectedDoctors(aux)
     }
 
     async function fetchUpdate() {
         try {
             setLoading(true)
-            toast.loading("Actualizando...",{id:"a"})
-            const ids:number[] = selectedDoctors.map((sd)=>sd.id)
+            toast.loading("Actualizando...")
 
             const data = {
-                doctorIds: ids
+                doctorIds: selectedDoctors
             }
 
-            await axios.put("/api/specialties/"+id+"/doctors",data)
+            await axios.post("/api/specialties/" + id + "/doctors", data)
+
             setLoading(false)
-            toast.success("Médicos asignados exitosamente.",{id:"a"})
-            router.push("/admin/personas/especialidades")
+            toast.dismissAll()
+            toast.success("Especialidad actualizada exitosamente.")
+            router.push("/admin/catalogo/especialidades")
         } catch (e: any) {
             setLoading(false)
-            if (e.response && e.response.data && e.response.data.message) {
-                toast.error(e.response.data.message)
-            } else {
-                toast.error(e.message)
-            }
+            toast.dismissAll()
+            toast.error(e.response?.data?.message ?? e.message)
         }
     }
 
+    if (!specialty) return null
+
     return (
         <>
-            <NavBarPersons selected={"especialidades"} />
-            <div className="flex flex-col gap-1 p-5">
-                <h1 className="font-bold">Médicos de la especialidad '{specialty?.name}'</h1>
-                <button onClick={() => router.push("/admin/personas/especialidades")} className="underline cursor-pointer">Regresar</button>
-                <div className="flex flex-row gap-10">
-                    <div className="flex flex-col gap-1">
-                        <h1 className="font-bold">Médicos disponibles</h1>
-                        <input placeholder="Buscar" value={availableDoctorsSearch} onChange={(e) => setAvailableDoctorsSearch(e.target.value)} />
-                        <div className="flex flex-col">
-                            {adResults.map((d, index) => (
-                                <div onClick={() => toggleDoctor(d)} className={`${index === 0 && "rounded-t-lg"} ${index === adResults.length - 1 && "rounded-b-lg"} ${index % 2 === 0 && "bg-zinc-100"} border py-1 px-3 hover:bg-zinc-200 cursor-pointer`} key={d.id}>{d.firstName}{" "}{d.lastName}{" "}{d.secondLastName ?? ""}</div>
-                            ))}
-                        </div>
-                    </div>
-                    <div className="flex flex-col gap-1">
-                        <h1 className="font-bold">Médicos en esta especialidad</h1>
-                        <input placeholder="Buscar" value={selectedDoctorsSearch} onChange={(e) => setSelectedDoctorsSearch(e.target.value)} />
-                        <div className="flex flex-col">
-                            {sdResults.map((d, index) => (
-                                <div onClick={() => toggleDoctor(d)} className={`${index === 0 && "rounded-t-lg"} ${index === sdResults.length - 1 && "rounded-b-lg"} ${index % 2 === 0 && "bg-zinc-100"} border py-1 px-3 hover:bg-zinc-200 cursor-pointer`} key={d.id}>{d.firstName}{" "}{d.lastName}{" "}{d.secondLastName ?? ""}</div>
-                            ))}
-                        </div>
-                    </div>
+            <NavBarCatalogue selected="especialidades" />
+            <div className="p-5 flex flex-col gap-1 mt-15">
+                <div className="flex flex-row gap-2">
+                    <button disabled={loading} className="opacity-60 hover:opacity-100 cursor-pointer disabled:cursor-not-allowed" onClick={() => router.push("/admin/catalogo/especialidades")}>
+                        <ArrowLeft />
+                    </button>
+                    <h1 className="font-bold text-xl">Administrar médicos de la especialidad '{specialty.name}'</h1>
                 </div>
-                <button onClick={fetchUpdate} className="underline cursor-pointer">Guardar cambios</button>
+
+                <button onClick={fetchUpdate} className="hover:underline cursor-pointer disabled:cursor-not-allowed" disabled={loading}>Guardar cambios</button>
+
+                <div className="flex flex-row gap-5">
+
+                    <div className="flex flex-col gap-1 w-1/2">
+                        <h1 className="font-bold">Médicos disponibles</h1>
+                        <input className="border p-1 rounded-md" placeholder="Buscar..." value={avSearch} onChange={(e) => setAvSearch(e.target.value)} />
+                        <p className="text-sm">{results.length} resultado(s)</p>
+
+                        <div className="border p-2 border-zinc-300 rounded-md">
+                            {results.sort((a, b) => a.firstName.localeCompare(b.firstName)).map((p, index) => (
+                                <button
+                                    onClick={() => toggleDoctor(p.id)}
+                                    key={p.id}
+                                    disabled={loading}
+                                    className={`${index !== results.length - 1 && "border-b border-b-zinc-300 pb-2"} ${index !== 0 && "pt-2"} cursor-pointer flex flex-row justify-between items-center w-full group disabled:cursor-not-allowed`}
+                                >
+                                    {p.firstName}{" "}{p.lastName}{" "}{p.secondLastName ?? ""}
+                                    <ChevronRight className="group-hover:opacity-100 opacity-0" />
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col gap-1 w-1/2">
+                        <h1 className="font-bold">Médicos seleccionados</h1>
+                        <input className="border p-1 rounded-md" placeholder="Buscar..." value={selSearch} onChange={(e) => setSelSearch(e.target.value)} />
+                        <p className="text-sm">{selectedResults.length} resultado(s)</p>
+
+                        <div className="border p-2 border-zinc-300 rounded-md grow">
+                            {selectedResults.sort((a, b) => a.firstName.localeCompare(b.firstName)).map((p, index) => (
+                                <div
+                                    key={p.id}
+                                    className={`${index !== selectedResults.length - 1 && "border-b border-b-zinc-300 pb-2"} ${index !== 0 && "pt-2"} flex flex-row justify-between items-center w-full`}
+                                >
+                                    {p.firstName}{" "}{p.lastName}{" "}{p.secondLastName}
+                                    <div className="flex flex-row gap-1 items-center justify-center">
+
+                                        <button onClick={() => toggleDoctor(p.id)} disabled={loading} className="hover:bg-red-500/30 rounded-md w-6 h-6 flex items-center justify-center cursor-pointer disabled:cursor-not-allowed">
+                                            <X color="red" className="w-5/6" />
+                                        </button>
+
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                </div>
             </div>
         </>
+
     )
 }
 

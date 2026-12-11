@@ -47,7 +47,7 @@ function page() {
     return (
         <>
             <UserNavBar selected="usuarios"/>
-            <div className="flex flex-col gap-1 p-5">
+            <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold text-lg">Información del usuario '{user.username}'</h1>
 
                 <button onClick={()=>router.push("/admin/usuarios/usuarios")} className="underline cursor-pointer">Regresar</button>

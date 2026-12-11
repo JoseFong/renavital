@@ -107,8 +107,8 @@ function page() {
 
     return (
         <>
-            <NavBarCatalogue selected="Productos" />
-            <div className="p-5 flex flex-col gap-1">
+            <NavBarCatalogue selected="productos" />
+            <div className="p-5 flex flex-col gap-1 mt-15">
                 <h1 className="font-bold">Registrar nuevo producto</h1>
 
                 <label>Nombre</label>

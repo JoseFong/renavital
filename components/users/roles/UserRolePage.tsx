@@ -37,7 +37,7 @@ function UserRolePage() {
     return (
         <>
             <UserNavBar selected="roles" />
-            <div className="flex flex-col gap-1 p-5">
+            <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold text-lg">Roles de usuario</h1>
                 <button onClick={() => router.push("/admin/usuarios/roles/nuevo")} className="underline cursor-pointer">Registrar rol de usuario</button>
                 <table>
@@ -56,9 +56,9 @@ function UserRolePage() {
                                     <button onClick={() => router.push("/admin/usuarios/roles/" + ur.id + "/usuarios")} className="underline cursor-pointer">Gestionar usuarios ({ur.users.length})</button>
                                 </td>
                                 <td className="border p-1">
-                                    <button disabled={ur.id===8} onClick={()=>router.push("/admin/usuarios/roles/"+ur.id+"/editar")} className="underline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50">Editar</button>
+                                    <button onClick={()=>router.push("/admin/usuarios/roles/"+ur.id+"/editar")} className="underline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50">Editar</button>
                                     {" · "}
-                                    <button disabled={ur.id===8} onClick={()=>{setSelectedRole(ur); setIsDeleteOpen(true)}} className="underline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50">Eliminar</button>
+                                    <button onClick={()=>{setSelectedRole(ur); setIsDeleteOpen(true)}} className="underline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50">Eliminar</button>
                                 </td>
                             </tr>
                         ))}

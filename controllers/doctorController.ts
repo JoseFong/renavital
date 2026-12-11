@@ -342,3 +342,20 @@ export async function deleteDoctor(id:number){
         }
     })
 }
+
+export async function getActiveDoctors(){
+    const doctors = await prisma.doctor.findMany({
+        where: {
+            active: true
+        },
+        include: {
+            doctorSpecialties: {
+                include: {
+                    specialty: true
+                }
+            }
+        }
+    })
+
+    return doctors
+}

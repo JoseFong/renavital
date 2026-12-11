@@ -43,8 +43,8 @@ function page() {
 
     return (
         <>
-            <NavBarCatalogue selected={"Clasificaciones"} />
-            <div className="p-5 flex flex-col gap-1">
+            <NavBarCatalogue selected="clasificaciones"/>
+            <div className="p-5 flex flex-col gap-1 mt-15">
                 <h1 className="font-bold">Clasificaciones de productos</h1>
                 <button onClick={()=>setIsCreateOpen(true)} className="underline cursor-pointer">Nueva clasificación</button>
                 <ClassificationItem classifications={classifications} parentId={null} level={1} showing={showing} setShowing={setShowing} reload={fetchClassifications}/>

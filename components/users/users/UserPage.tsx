@@ -124,7 +124,7 @@ Este link puede ser utilizado para reestablecer su contraseña en caso de olvida
   return (
     <>
       <UserNavBar selected="usuarios" />
-      <div className="flex flex-col gap-1 p-5">
+      <div className="flex flex-col gap-1 p-5 mt-15">
         <h1 className="font-bold text-lg">Usuarios</h1>
         <button onClick={() => router.push("/admin/usuarios/usuarios/nuevo")} className="underline cursor-pointer">Registrar nuevo usuario</button>
         <table>

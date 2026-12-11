@@ -78,7 +78,7 @@ function page() {
 
     async function fetchSpecialties() {
         try {
-            const response = await axios.get("/api/specialties")
+            const response = await axios.get("/api/specialties?active=true")
             setSpecialties(response.data)
         } catch (e: any) {
             if (e.response && e.response.data && e.response.data.message) {
@@ -208,7 +208,7 @@ function page() {
         <>
             <NavBarPersons selected="medicos" />
 
-            <div className="flex flex-col gap-1 p-5">
+            <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold text-xl">Nuevo médico</h1>
 
                 <div className="shadow-xl rounded-xl flex flex-col gap-2 p-5">

@@ -81,7 +81,7 @@ function page() {
   return (
     <>
       <NavBarCatalogue selected="procedimientos" />
-      <div className="flex flex-col gap-1 p-5">
+      <div className="flex flex-col gap-1 p-5 mt-15">
         <h1 className="font-bold text-lg">Procedimientos Médicos Específicos</h1>
         <button onClick={() => router.push("/admin/catalogo/procedimientos/nuevo")} className="underline cursor-pointer">Registrar procedimiento</button>
         <input className="border" placeholder="Buscar procedimientos" value={search} onChange={(e) => setSearch(e.target.value)} />

@@ -229,7 +229,8 @@ export const permissions = [
                     "Read",
                     "Update",
                     "Activate",
-                    "ManageMedicalProcedures"
+                    "ManageMedicalProcedures",
+                    "ManageDoctors"
                 ],
                 dependencies: [
                     {
@@ -468,6 +469,10 @@ export const actionDictionary = [
         action: "Delete",
         name: "Eliminar"
     },
+    {
+        action: "ManageDoctors",
+        name: "Administrar Médicos"
+    },
 
     ///////////OWNS///////////
 
@@ -547,7 +552,7 @@ export const permissionPages = [
     },
     {
         permission: "Categories",
-        page: "/admin/catalogo/conceptos"
+        page: "/admin/configuraciones/conceptos"
     },
     {
         permission: "MedicalProcedures",

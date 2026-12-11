@@ -72,18 +72,6 @@ export async function getSpecialtyById(id:number){
     })
 }
 
-export async function getDoctorsWithSpecialty(id:number){
-    const doctors = await prisma.doctor.findMany({
-        include: {
-            doctorSpecialties: true
-        }
-    })
-
-    const filtered = doctors.filter((d)=>d.doctorSpecialties.some((ds)=>ds.specialtyId===id))
-
-    return filtered
-}
-
 export async function getAllSpecialtiesInfo(){
     return await prisma.specialty.findMany({
         include: {
@@ -117,14 +105,6 @@ export async function assignDoctorsToSpecialty(id:number,doctorIds:number[]){
         data: doctorIds.map((i)=>({
             specialtyId: id,
             doctorId: i
-        }))
-    })
-}
-
-export async function createManySpecialties(data:any){
-    await prisma.specialty.createMany({
-        data: data.map((d:any)=>({
-            name: d.name
         }))
     })
 }
@@ -186,4 +166,26 @@ export async function deleteSpecialty(id:number){
             id: id
         }
     })
+}
+
+export async function getActiveSpecialties(){
+    const specialties = await prisma.specialty.findMany({
+        where: {
+            active: true
+        },
+        include: {
+            doctorSpecialties: {
+                include: {
+                    doctor: true
+                }
+            },
+            medicalProcedureSpecialties: {
+                include: {
+                    medicalProcedure: true
+                }
+            }
+        }
+    })
+
+    return specialties
 }

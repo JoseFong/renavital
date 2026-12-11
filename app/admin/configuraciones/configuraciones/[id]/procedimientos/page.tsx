@@ -31,7 +31,7 @@ function page() {
 
     async function fetchMedicalProcedures(){
         try{
-            const response = await axios.get("/api/medicalProcedures")
+            const response = await axios.get("/api/medicalProcedures?active=true")
             setMedicalProcedures(response.data)
         }catch(e:any){
             toast.error(e.response?.data?.message ?? e.message)

@@ -31,7 +31,7 @@ function UnassignUser({
                 userId: user.id
             }
 
-            await axios.patch("/api/userRoles/"+userRole.id+"/users",data)
+            await axios.delete("/api/userRoles/"+userRole.id+"/users",{data})
 
             setLoading(false)
             toast.dismissAll()

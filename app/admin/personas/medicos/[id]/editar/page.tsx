@@ -7,7 +7,6 @@ import { useParams, useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import codes from "@/lib/countryCodes.json"
 import toast from "react-hot-toast"
-import ConfirmCreateDoctor from "@/components/persons/medicos/ConfirmCreateDoctor"
 import ConfirmUpdateDoctor from "@/components/persons/medicos/ConfirmUpdateDoctor"
 import DoctorExchangeRates from "@/components/persons/medicos/DoctorExchangeRates"
 import CreateExchangeRate from "@/components/persons/medicos/CreateExchangeRate"
@@ -102,7 +101,7 @@ function page() {
 
     async function fetchSpecialties() {
         try {
-            const response = await axios.get("/api/specialties")
+            const response = await axios.get("/api/specialties?active=true")
             setSpecialties(response.data)
         } catch (e: any) {
             if (e.response && e.response.data && e.response.data.message) {
@@ -232,7 +231,7 @@ function page() {
         <>
             <NavBarPersons selected="medicos" />
 
-            <div className="flex flex-col gap-1 p-5">
+            <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold text-xl">Editar información del médico '{doctorInfo.firstName}{" "}{doctorInfo.lastName}'</h1>
 
                 <div className="shadow-xl rounded-xl flex flex-col gap-2 p-5">

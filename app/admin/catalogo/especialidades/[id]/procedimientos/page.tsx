@@ -1,162 +1,184 @@
 "use client"
-import { MedicalProcedure } from "@/app/generated/prisma/client"
-import NavBarPersons from "@/components/persons/PersonsNavBar"
+
+import { Category, MedicalProcedure, Product, ProductCategory, ProductClassification, Specialty } from "@/app/generated/prisma/client"
+import NavBarCatalogue from "@/components/catalogue/NavBarCatalogue"
 import { normalizeText } from "@/lib/normalizeText"
-import { SpecialtyInfo } from "@/lib/types"
+import { CategoryInfo, MedicalProcedureInfo, ProductCategoryInfo, ProductInfo } from "@/lib/types"
 import axios from "axios"
+import { ArrowLeft, ChevronRight, X } from "lucide-react"
 import { useParams, useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
 
 function page() {
     const params = useParams()
     const id = params.id
 
-    const router = useRouter()
+    const loaded = useRef(false)
 
     const [loading, setLoading] = useState(false)
 
-    const [specialty, setSpecialty] = useState<SpecialtyInfo>()
-    const [procedures, setProcedures] = useState<MedicalProcedure[]>([])
+    const router = useRouter()
 
-    const [selectedProcedures, setSelectedProcedures] = useState<number[]>([])
+    const [specialty, setSpecialty] = useState<Specialty>()
+    const [medicalProcedures, setMedicalProcedures] = useState<MedicalProcedureInfo[]>([])
+    const [selectedMedicalProcedures, setSelectedMedicalProcedures] = useState<number[]>([])
 
-    const [selectedProceduresSearch, setSelectedProceduresSearch] = useState("")
-    const [avProcedureSearch, setAvProcedureSearch] = useState("")
+    const [avSearch, setAvSearch] = useState("")
+    const [selSearch, setSelSearch] = useState("")
 
     async function fetchSpecialty() {
         try {
+            setLoading(true)
+
             const response = await axios.get("/api/specialties/" + id)
             setSpecialty(response.data)
+
+            setLoading(false)
         } catch (e: any) {
+            setLoading(false)
             toast.error(e.response?.data?.message ?? e.message)
         }
     }
 
-    async function fetchProcedures() {
+    async function fetchMedicalProcedures() {
         try {
-            const response = await axios.get("/api/medicalProcedures")
-            setProcedures(response.data)
+            setLoading(true)
+
+            const response = await axios.get("/api/medicalProcedures?active=true")
+            setMedicalProcedures(response.data)
+
+            const data: MedicalProcedureInfo[] = response.data
+            let aux = data.filter((d) => d.medicalProcedureSpecialties.some((mps) => mps.specialtyId === Number(id))).map((d) => d.id)
+            setSelectedMedicalProcedures(aux)
+
+            setLoading(false)
         } catch (e: any) {
+            setLoading(false)
             toast.error(e.response?.data?.message ?? e.message)
         }
     }
 
     useEffect(() => {
+        if (loaded.current) return
+
+        fetchMedicalProcedures()
         fetchSpecialty()
-        fetchProcedures()
+
+        loaded.current = true
     }, [])
 
-    useEffect(() => {
-        if (procedures && specialty) {
-            setSelectedProcedures(specialty.medicalProcedureSpecialties.map((mps) => mps.medicalProcedureId))
-        }
-    }, [procedures, specialty])
 
-    if (!specialty) return null
 
-    let avProcedureResults = procedures.filter((p) => !selectedProcedures.includes(p.id))
-    if (avProcedureSearch.trim() !== "") {
-        let search = normalizeText(avProcedureSearch)
-        avProcedureResults = avProcedureResults.filter((p) => normalizeText(p.name).includes(search))
+    let results = medicalProcedures.filter((p) => !selectedMedicalProcedures.includes(p.id))
+    if (avSearch.trim() !== "") {
+        let s = normalizeText(avSearch)
+        results = results.filter((r) => normalizeText(r.name).includes(s))
     }
 
-    let selProcedureResults = procedures.filter((p) => selectedProcedures.includes(p.id))
-    if (selectedProceduresSearch.trim() !== "") {
-        let search = normalizeText(selectedProceduresSearch)
-        selProcedureResults = selProcedureResults.filter((p) => normalizeText(p.name).includes(search))
+    let selectedResults = medicalProcedures.filter((p) => selectedMedicalProcedures.includes(p.id))
+    if (selSearch.trim() !== "") {
+        let s = normalizeText(selSearch)
+        selectedResults = selectedResults.filter((r) => normalizeText(r.name).includes(s))
     }
 
-    function toggleProcedure(id: number) {
-        let aux = [...selectedProcedures]
-
+    function toggleMedicalProcedure(id: number) {
+        let aux = [...selectedMedicalProcedures]
         if (aux.includes(id)) {
             aux = aux.filter((a) => a !== id)
         } else {
             aux.push(id)
         }
-
-        setSelectedProcedures(aux)
+        setSelectedMedicalProcedures(aux)
     }
 
-
-    function selectAll(){
-        if(selectedProcedures.length===procedures.length){
-            setSelectedProcedures([])
-        }else{
-            setSelectedProcedures(procedures.map((p)=>p.id))
-        }
-    }
-
-    async function fetchPost() {
+    async function fetchUpdate() {
         try {
             setLoading(true)
-            toast.loading("Cargando...",{id:"1"})
+            toast.loading("Actualizando...")
 
             const data = {
-                medicalProcedureIds: selectedProcedures
+                medicalProcedureIds: selectedMedicalProcedures
             }
 
-            await axios.post("/api/specialties/"+id+"/procedures",data)
+            await axios.post("/api/specialties/" + id + "/procedures", data)
 
             setLoading(false)
-            toast.success("Procedimientos asignados exitosamente.",{id:"1"})
-            router.push("/admin/personas/especialidades")
+            toast.dismissAll()
+            toast.success("Especialidad actualizada exitosamente.")
+            router.push("/admin/catalogo/especialidades")
         } catch (e: any) {
             setLoading(false)
-            toast.error(e.response?.data?.message ?? e.message,{id:"1"})
+            toast.dismissAll()
+            toast.error(e.response?.data?.message ?? e.message)
         }
     }
+
+    if (!specialty) return null
 
     return (
         <>
-            <NavBarPersons selected="especialidades" />
-            <div className="flex flex-col gap-1 p-5">
-                <h1 className="font-bold text-lg">Procedimientos de la especialidad '{specialty.name}'</h1>
-                Gestionar procedimientos médicos pertenecientes a la especialidad
-                <button onClick={() => router.push("/admin/personas/especialidades")} disabled={loading} className="underline cursor-pointer disabled:cursor-not-allowed">Regresar</button>
-                <button onClick={fetchPost} disabled={loading} className="underline cursor-pointer disabled:cursor-not-allowed">Guardar cambios</button>
-                <div className="flex flex-row gap-10">
-                    <div className="flex flex-col gap-1">
-                        <h1 className="font-bold">Procedimientos disponibles</h1>
-                        <input placeholder="Buscar procedimiento" value={avProcedureSearch} onChange={(e) => setAvProcedureSearch(e.target.value)} />
-                        <div className="flex flex-col">
-                            {avProcedureResults.map((p, index) => (
-                                <button
-                                    onClick={() => toggleProcedure(p.id)}
-                                    disabled={loading}
-                                    className={`p-1 border hover:bg-zinc-200 cursor-pointer disabled:cursor-not-allowed ${index === 0 && "rounded-t-md"} ${index === avProcedureResults.length - 1 && "rounded-b-md"} ${index % 2 === 0 && "bg-zinc-100"}`}
-                                    key={p.id}
-                                >
-                                    {p.name}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-
-
-                    <div className="flex flex-col gap-1">
-                        <h1 className="font-bold">Procedimientos seleccionados</h1>
-                        <input placeholder="Buscar procedimiento" value={selectedProceduresSearch} onChange={(e) => setSelectedProceduresSearch(e.target.value)} />
-                        <div className="flex flex-col">
-                            {selProcedureResults.map((p, index) => (
-                                <button
-                                    onClick={() => toggleProcedure(p.id)}
-                                    disabled={loading}
-                                    className={`p-1 border hover:bg-zinc-200 cursor-pointer disabled:cursor-not-allowed ${index === 0 && "rounded-t-md"} ${index === selProcedureResults.length - 1 && "rounded-b-md"} ${index % 2 === 0 && "bg-zinc-100"}`}
-                                    key={p.id}
-                                >
-                                    {p.name}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
+            <NavBarCatalogue selected="especialidades"/>
+            <div className="p-5 flex flex-col gap-1 mt-15">
+                <div className="flex flex-row gap-2">
+                    <button disabled={loading} className="opacity-60 hover:opacity-100 cursor-pointer disabled:cursor-not-allowed" onClick={() => router.push("/admin/catalogo/especialidades")}>
+                        <ArrowLeft />
+                    </button>
+                    <h1 className="font-bold text-xl">Administrar procedimientos médicos de la especialidad '{specialty.name}'</h1>
                 </div>
-                <button onClick={selectAll} className="underline cursor-pointer disabled:cursor-not-allowed" disabled={loading}>
-                    {selectedProcedures.length===procedures.length ? "Deseleccionar todos" : "Seleccionar todos"}
-                </button>
+
+                <button onClick={fetchUpdate} className="hover:underline cursor-pointer disabled:cursor-not-allowed" disabled={loading}>Guardar cambios</button>
+
+                <div className="flex flex-row gap-5">
+
+                    <div className="flex flex-col gap-1 w-1/2">
+                        <h1 className="font-bold">Productos disponibles</h1>
+                        <input className="border p-1 rounded-md" placeholder="Buscar..." value={avSearch} onChange={(e) => setAvSearch(e.target.value)} />
+                        <p className="text-sm">{results.length} resultado(s)</p>
+
+                        <div className="border p-2 border-zinc-300 rounded-md">
+                            {results.sort((a, b) => a.name.localeCompare(b.name)).map((p, index) => (
+                                <button
+                                    onClick={() => toggleMedicalProcedure(p.id)}
+                                    key={p.id}
+                                    disabled={loading}
+                                    className={`${index !== results.length - 1 && "border-b border-b-zinc-300 pb-2"} ${index !== 0 && "pt-2"} cursor-pointer flex flex-row justify-between items-center w-full group disabled:cursor-not-allowed`}
+                                >
+                                    {p.name}
+                                    <ChevronRight className="group-hover:opacity-100 opacity-0" />
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col gap-1 w-1/2">
+                        <h1 className="font-bold">Productos seleccionados</h1>
+                        <input className="border p-1 rounded-md" placeholder="Buscar..." value={selSearch} onChange={(e) => setSelSearch(e.target.value)} />
+                        <p className="text-sm">{selectedResults.length} resultado(s)</p>
+
+                        <div className="border p-2 border-zinc-300 rounded-md grow">
+                            {selectedResults.sort((a, b) => a.name.localeCompare(b.name)).map((p, index) => (
+                                <div
+                                    key={p.id}
+                                    className={`${index !== selectedResults.length - 1 && "border-b border-b-zinc-300 pb-2"} ${index !== 0 && "pt-2"} flex flex-row justify-between items-center w-full`}
+                                >
+                                    {p.name}
+                                    <div className="flex flex-row gap-1 items-center justify-center">
+
+                                        <button onClick={() => toggleMedicalProcedure(p.id)} disabled={loading} className="hover:bg-red-500/30 rounded-md w-6 h-6 flex items-center justify-center cursor-pointer disabled:cursor-not-allowed">
+                                            <X color="red" className="w-5/6" />
+                                        </button>
+
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                </div>
             </div>
         </>
+
     )
 }
 

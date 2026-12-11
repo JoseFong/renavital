@@ -4,8 +4,12 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(){
     try{
-        //const session = await getUserSession()
-        //if(!session || !session.role.permissions.includes("UserRoles.Read")) throw new Error("No está autorizado.")
+        const session = getUserSession([
+            "UserRoles.Create",
+            "Users.Create",
+            "Users.Update"
+        ])
+        if(!session) throw new Error("No está autorizado.")
 
         const userRoles = await getAllUserRoles()
 
