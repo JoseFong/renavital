@@ -78,7 +78,7 @@ function SpecialtiesPage({session}:{session:AuthenticatedUser}) {
 
     return (
         <>
-            <NavBarCatalogue selected="especialidades"/>
+            <NavBarCatalogue selected="especialidades" session={session}/>
             <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold">Especialidades</h1>
                 <button disabled={loading || !permissions.includes("Specialties.Create")} onClick={() => setIsCreateOpen(true)} className="disabled:cursor-not-allowed underline cursor-pointer">Registrar</button>

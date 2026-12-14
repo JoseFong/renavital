@@ -68,7 +68,7 @@ function CodesPage({session}:{session:AuthenticatedUser}) {
 
     return (
         <>
-            <CodesNavBar selected="codigos" />
+            <CodesNavBar selected="codigos" session={session}/>
             <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold text-xl">Códigos de descuento</h1>
                 <button disabled={loading || !permissions.includes("Codes.Create")} className="disabled:cursor-not-allowed underline cursor-pointer" onClick={()=>router.push("/admin/codigos/nuevo")}>Registrar nuevo código</button>

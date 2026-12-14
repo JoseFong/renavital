@@ -62,7 +62,7 @@ function RoomsPage({session}:{session:AuthenticatedUser}) {
 
   return (
     <>
-      <ScheduleNavBar selected="cuartos" />
+      <ScheduleNavBar selected="cuartos" session={session}/>
       <div className="flex flex-col gap-1 p-5 mt-15">
         <h1 className="font-bold text-lg">Cuartos</h1>
         <button disabled={loading || !permissions.includes("Rooms.Create")} onClick={() => setIsCreateRoomOpen(true)} className="underline cursor-pointer text-start disabled:cursor-not-allowed">Registrar cuarto</button>

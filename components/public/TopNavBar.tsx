@@ -4,17 +4,22 @@ import { Hamburger, HamburgerIcon, Menu } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import SideBarMenu from "./SideBarMenu"
+import { AuthenticatedUser } from "@/lib/types"
 
 function TopNavBar({
   options,
   basePath,
-  selected
+  selected,
+  session
 }: {
   options: { name: string, path: string, permission: string, icon: any }[],
   basePath: string,
-  selected: string
+  selected: string,
+  session: AuthenticatedUser
 }) {
   const router = useRouter()
+
+  const permissions = session.role.permissions
 
   function goToPage(path:string){
     router.push(basePath+path)
@@ -24,7 +29,7 @@ function TopNavBar({
 
   return (
     <div className="w-screen fixed bg-gray-100 shadow-lg flex flex-row items-center justify-center gap-8 z-998">
-      {options.map((o, index) => {
+      {options.filter((o)=>permissions.includes(o.permission)).map((o, index) => {
         const Icon = o.icon
 
         return (
@@ -46,7 +51,7 @@ function TopNavBar({
         <Menu/>
       </button>
 
-      <SideBarMenu open={sideBarOpen} setOpen={setSideBarOpen}/>
+      <SideBarMenu open={sideBarOpen} setOpen={setSideBarOpen} session={session}/>
     </div>
   )
 }

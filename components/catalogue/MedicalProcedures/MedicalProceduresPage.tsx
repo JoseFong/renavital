@@ -82,7 +82,7 @@ function MedicalProceduresPage({session}:{session:AuthenticatedUser}) {
 
   return (
     <>
-      <NavBarCatalogue selected="procedimientos"/>
+      <NavBarCatalogue selected="procedimientos" session={session}/>
       <div className="flex flex-col gap-1 p-5 mt-15">
         <h1 className="font-bold text-lg">Procedimientos Médicos Específicos</h1>
         <button disabled={loading || !permissions.includes("MedicalProcedures.Create")} onClick={() => router.push("/admin/catalogo/procedimientos/nuevo")} className="disabled:cursor-not-allowed underline cursor-pointer">Registrar procedimiento</button>

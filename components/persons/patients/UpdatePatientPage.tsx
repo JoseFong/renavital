@@ -159,7 +159,7 @@ function UpdatePatientPage({session}:{session:AuthenticatedUser}) {
 
     return (
         <>
-            <NavBarPersons selected="pacientes" />
+            <NavBarPersons selected="pacientes" session={session}/>
             <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold text-xl">Editar información de '{patientInfo.firstName}{" "}{patientInfo.lastName}'</h1>
                 <div className="shadow-xl rounded-xl flex flex-col gap-2 p-5">

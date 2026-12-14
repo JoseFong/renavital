@@ -189,7 +189,7 @@ function CreateCodePage({session}:{session:AuthenticatedUser}) {
 
     return (
         <>
-            <CodesNavBar selected="codigos" />
+            <CodesNavBar selected="codigos" session={session}/>
             <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold text-xl">Registrar nuevo código de descuento</h1>
                 <label className="font-bold">Código<span className="text-red-500 font-bold">*</span></label>

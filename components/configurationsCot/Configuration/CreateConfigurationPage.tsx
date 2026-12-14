@@ -147,7 +147,7 @@ function CreateConfigurationPage({session}:{session:AuthenticatedUser}) {
 
     return (
         <>
-            <NavBarConfig selected="configuraciones"/>
+            <NavBarConfig selected="configuraciones" session={session}/>
             <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold">Nueva configuración</h1>
                 <div className="flex flex-row gap-10">

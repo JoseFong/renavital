@@ -90,7 +90,7 @@ function ConfigurationsDashboard({session}:{session:AuthenticatedUser}) {
 
   return (
     <div>
-      <NavBarConfig selected="configuraciones" />
+      <NavBarConfig selected="configuraciones" session={session}/>
       <div className="p-5 flex flex-col gap-1 mt-15">
         <h1 className="font-bold">Configuraciones</h1>
         <input placeholder="Búsqueda" value={search} onChange={(e) => setSearch(e.target.value)} />

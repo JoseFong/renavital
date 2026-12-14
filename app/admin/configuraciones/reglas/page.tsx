@@ -43,7 +43,6 @@ function page() {
 
     return (
         <>
-            <NavBarConfig selected="reglas"/>
             <div className="p-5 flex flex-col gap-1">
                 <h1 className="font-bold">Reglas</h1>
                 <table>

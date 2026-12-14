@@ -1,3 +1,4 @@
+import { AuthenticatedUser } from '@/lib/types'
 import TopNavBar from '../public/TopNavBar'
 import {UserLock, UserPen} from 'lucide-react'
 
@@ -19,9 +20,9 @@ const options = [
 const basePath = "/admin/usuarios/"
 
 
-function UserNavBar({selected}:{selected:string}) {
+function UserNavBar({selected,session}:{selected:string,session:AuthenticatedUser}) {
   return (
-    <TopNavBar options={options} basePath={basePath} selected={selected}/>
+    <TopNavBar options={options} basePath={basePath} selected={selected} session={session}/>
   )
 }
 

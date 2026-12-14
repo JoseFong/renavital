@@ -48,7 +48,7 @@ function ConfigurationPage({session}:{session:AuthenticatedUser}) {
 
     return (
         <>
-            <NavBarConfig selected="configuraciones"/>
+            <NavBarConfig selected="configuraciones" session={session}/>
             <div className="flex flex-col gap-1 p-5 mt-15">
                 Información de configuración {configuration?.code}
                 <label className="font-bold">Código</label>

@@ -133,7 +133,7 @@ function MedicalProcedureManageConfigurations({session}:{session:AuthenticatedUs
 
     return (
         <>
-            <NavBarCatalogue selected="procedimientos" />
+            <NavBarCatalogue selected="procedimientos" session={session}/>
             <div className="flex flex-col gap-1 p-5 mt-15">
                 <div className="flex flex-row gap-2">
                     <button onClick={() => router.push("/admin/catalogo/procedimientos")} disabled={loading} className="opacity-60 hover:opacity-100 cursor-pointer">

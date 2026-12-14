@@ -124,7 +124,6 @@ function page() {
 
     return (
         <>
-            <NavBarConfig selected="reglas"/>
             <div className="flex flex-col gap-1 p-5">
                 <h1 className="font-bold">Agregar nueva regla</h1>
                 <label>Tipo de disparador</label>

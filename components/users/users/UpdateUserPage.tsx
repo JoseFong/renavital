@@ -196,7 +196,7 @@ function UpdateUserPage({session}:{session:AuthenticatedUser}) {
 
     return (
         <>
-            <UserNavBar selected="usuarios" />
+            <UserNavBar selected="usuarios" session={session}/>
             <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold text-lg">Crear nuevo usuario</h1>
                 <label className="font-bold">Nombre de usuario<span className="font-bold text-red-500">*</span></label>

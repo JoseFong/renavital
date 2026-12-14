@@ -38,7 +38,7 @@ function SpecificDoctorPage({session}:{session:AuthenticatedUser}) {
 
     return (
         <>
-            <NavBarPersons selected={"medicos"} />
+            <NavBarPersons selected={"medicos"} session={session}/>
 
             <div className="flex flex-col gap-1 p-5 mt-15">
 

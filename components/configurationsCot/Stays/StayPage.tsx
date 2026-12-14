@@ -71,7 +71,7 @@ function StayPage({session}:{session:AuthenticatedUser}) {
 
   return (
     <div>
-      <NavBarConfig selected="estancia" />
+      <NavBarConfig selected="estancia" session={session}/>
       <div className="p-5 flex flex-col gap-1 mt-15">
         <h1 className="font-bold">Tipos de estancias</h1>
         <button disabled={loading || !permissions.includes("Stays.Create")} onClick={() => setIsCreateStayOpen(true)} className="disabled:cursor-not-allowed underline cursor-pointer">Registrar</button>

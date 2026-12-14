@@ -67,7 +67,7 @@ function UserRoleManageUsers({session}:{session:AuthenticatedUser}) {
 
     return (
         <>
-            <UserNavBar selected="roles" />
+            <UserNavBar selected="roles" session={session}/>
             <div className="flex flex-col gap-1 p-5 mt-15">
                 <div className="flex flex-row gap-2 items-center">
                     <button onClick={() => router.push("/admin/usuarios/roles")} className="cursor-pointer opacity-60 hover:opacity-100">

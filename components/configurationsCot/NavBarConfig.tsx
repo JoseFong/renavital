@@ -1,6 +1,7 @@
 import React from 'react'
 import TopNavBar from '../public/TopNavBar'
 import { Activity, Combine, Hospital, ListCheck, Syringe } from 'lucide-react'
+import { AuthenticatedUser } from '@/lib/types'
 
 const options = [
   {
@@ -38,9 +39,9 @@ const options = [
 const basePath = "/admin/configuraciones/"
 
 
-function NavBarConfig({selected}:{selected:string}) {
+function NavBarConfig({selected,session}:{selected:string,session:AuthenticatedUser}) {
   return (
-    <TopNavBar options={options} basePath={basePath} selected={selected}/>
+    <TopNavBar options={options} basePath={basePath} selected={selected} session={session}/>
   )
 }
 

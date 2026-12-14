@@ -70,7 +70,7 @@ function AllCategoriesPage({session}:{session:AuthenticatedUser}) {
 
   return (
     <div>
-      <NavBarConfig selected="conceptos" />
+      <NavBarConfig selected="conceptos" session={session}/>
       <div className="p-5 mt-15">
         <p className="font-bold">Conceptos de productos</p>
         {categories.length} resultados

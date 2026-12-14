@@ -112,7 +112,7 @@ function UpdateCodePage({session}:{session:AuthenticatedUser}) {
 
     return (
         <>
-            <CodesNavBar selected="codigos" />
+            <CodesNavBar selected="codigos" session={session}/>
             <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold text-xl">Editar detalles del código '{code?.code}'</h1>
 

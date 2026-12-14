@@ -68,7 +68,7 @@ function AnesthesiaPage({ session }: { session: AuthenticatedUser }) {
 
     return (
         <div>
-            <NavBarConfig selected="anestesia" />
+            <NavBarConfig selected="anestesia" session={session}/>
             <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold">Anestesias</h1>
                 <button disabled={loading || !permissions.includes("Anesthesias.Create")} onClick={() => setIsCreateAnesthesiaOpen(true)} className="disabled:cursor-not-allowed underline cursor-pointer">Registrar</button>

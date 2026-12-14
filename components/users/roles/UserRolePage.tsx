@@ -36,7 +36,7 @@ function UserRolePage({session}:{session:AuthenticatedUser}) {
 
     return (
         <>
-            <UserNavBar selected="roles" />
+            <UserNavBar selected="roles" session={session}/>
             <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold text-lg">Roles de usuario</h1>
                 <button disabled={!permissions.includes("UserRoles.Create")} onClick={() => router.push("/admin/usuarios/roles/nuevo")} className="disabled:cursor-not-allowed underline cursor-pointer">Registrar rol de usuario</button>

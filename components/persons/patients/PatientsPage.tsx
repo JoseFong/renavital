@@ -100,7 +100,7 @@ Para cualquier duda, no dude en ponerse en contacto con nosotros.
 
     return (
         <>
-            <NavBarPersons selected="pacientes" />
+            <NavBarPersons selected="pacientes" session={session}/>
             <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold text-xl">Pacientes</h1>
                 <button disabled={!permissions.includes("Patients.Create")} onClick={() => router.push("/admin/personas/pacientes/nuevo")} className="underline cursor-pointer disabled:cursor-not-allowed">Registrar nuevo</button>

@@ -1,6 +1,7 @@
 import React from 'react'
 import TopNavBar from '../public/TopNavBar'
 import {Cross, GraduationCap, List, Package } from 'lucide-react'
+import { AuthenticatedUser } from '@/lib/types'
 
 const options = [
   {
@@ -32,9 +33,9 @@ const options = [
 const basePath = "/admin/catalogo/"
 
 
-function NavBarCatalogue({selected}:{selected:string}) {
+function NavBarCatalogue({selected,session}:{selected:string,session:AuthenticatedUser}) {
   return (
-    <TopNavBar options={options} basePath={basePath} selected={selected}/>
+    <TopNavBar options={options} basePath={basePath} selected={selected} session={session}/>
   )
 }
 

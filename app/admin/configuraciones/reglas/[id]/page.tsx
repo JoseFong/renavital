@@ -45,7 +45,6 @@ function page() {
 
     return (
         <>
-            <NavBarConfig selected="reglas"/>
             <div className="p-5 flex flex-col gap-1">
                 <h1 className="font-bold text-lg">Regla #{id}</h1>
                 {rule &&

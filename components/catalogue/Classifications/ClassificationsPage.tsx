@@ -44,7 +44,7 @@ function ClassificationsPage({session}:{session:AuthenticatedUser}) {
 
     return (
         <>
-            <NavBarCatalogue selected="clasificaciones"/>
+            <NavBarCatalogue selected="clasificaciones" session={session}/>
             <div className="p-5 flex flex-col gap-1 mt-15">
                 <h1 className="font-bold">Clasificaciones de productos</h1>
                 <button disabled={loading || !permissions.includes("Classifications.Create")} onClick={()=>setIsCreateOpen(true)} className="disabled:cursor-not-allowed underline cursor-pointer">Nueva clasificación</button>

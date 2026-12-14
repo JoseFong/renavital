@@ -39,7 +39,7 @@ function SpecificPatientPage({session}:{session:AuthenticatedUser}) {
 
     return (
         <>
-            <NavBarPersons selected="pacientes" />
+            <NavBarPersons selected="pacientes" session={session}/>
             <div className="flex flex-col gap-1 p-5 mt-15">
                 <button onClick={() => router.push("/admin/personas/pacientes")} className="underline cursor-pointer">Regresar</button>
                 <div className="flex flex-row w-full">

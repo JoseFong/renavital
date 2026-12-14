@@ -72,7 +72,7 @@ function ProcedurePage({ session }: { session: AuthenticatedUser }) {
 
     return (
         <div>
-            <NavBarConfig selected="procedimientos" />
+            <NavBarConfig selected="procedimientos" session={session}/>
             <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold">Procedimientos</h1>
                 <button disabled={loading || !permissions.includes("Procedures.Create")} onClick={() => setIsCreateProcedureOpen(true)} className="disabled:cursor-not-allowed underline cursor-pointer">Registrar</button>

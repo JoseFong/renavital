@@ -85,7 +85,7 @@ function ConfigurationManageMedicalProcedures({session}:{session:AuthenticatedUs
 
     return (
         <>
-            <NavBarConfig selected="configuraciones" />
+            <NavBarConfig selected="configuraciones" session={session}/>
             <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold text-lg">Procedimientos médicos relacionados a '{configuration.procedure.shortForm}{" - "}{configuration.anesthesia.shortForm}{" - "}{configuration.stay.shortForm}'</h1>
                 

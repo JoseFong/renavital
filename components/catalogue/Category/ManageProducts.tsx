@@ -159,7 +159,7 @@ function ManageProductsPage({session}:{session:AuthenticatedUser}) {
 
   return (
     <>
-      <NavBarConfig selected="conceptos" />
+      <NavBarConfig selected="conceptos" session={session}/>
       <div className="p-5 flex flex-col gap-1 mt-15">
         <div className="flex flex-row gap-2">
           <button disabled={loading} className="opacity-60 hover:opacity-100 cursor-pointer disabled:cursor-not-allowed" onClick={() => router.push("/admin/configuraciones/conceptos")}>

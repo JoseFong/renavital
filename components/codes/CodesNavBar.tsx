@@ -1,3 +1,4 @@
+import { AuthenticatedUser } from '@/lib/types'
 import TopNavBar from '../public/TopNavBar'
 import {BadgePercent} from 'lucide-react'
 
@@ -13,9 +14,9 @@ const options = [
 const basePath = "/admin/codigos/"
 
 
-function CodesNavBar({selected}:{selected:string}) {
+function CodesNavBar({selected,session}:{selected:string,session:AuthenticatedUser}) {
   return (
-    <TopNavBar options={options} basePath={basePath} selected={selected}/>
+    <TopNavBar options={options} basePath={basePath} selected={selected} session={session}/>
   )
 }
 
