@@ -3,15 +3,17 @@ import NavBarCatalogue from "@/components/catalogue/NavBarCatalogue"
 import UpdateProductStatus from "@/components/catalogue/Products/UpdateProductStatus"
 import UndoCreate from "@/components/public/UndoCreate"
 import { normalizeText } from "@/lib/normalizeText"
-import { ProductCategoryInfo, ProductInfo } from "@/lib/types"
+import { AuthenticatedUser, ProductCategoryInfo, ProductInfo } from "@/lib/types"
 import axios from "axios"
 import { ChevronDown, ChevronUp } from "lucide-react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
 
-function ProductsMainPage() {
+function ProductsMainPage({session}:{session:AuthenticatedUser}) {
   const hasFetched = useRef(false)
+
+  const permissions = session.role.permissions
 
   const router = useRouter()
 
@@ -200,7 +202,7 @@ function ProductsMainPage() {
       <NavBarCatalogue selected="productos" />
       <div className="p-5 flex flex-col gap-1 mt-15">
         <h1 className="font-bold">Productos</h1>
-        <button onClick={goToNew} className="underline cursor-pointer">Registrar nuevo</button>
+        <button disabled={loading || !permissions.includes("Products.Create")} onClick={goToNew} className="disabled:cursor-not-allowed underline cursor-pointer">Registrar nuevo</button>
         <input placeholder="Búsqueda" value={search} onChange={(e) => setSearch(e.target.value.toUpperCase())} />
         <p>{results.length} resultados</p>
         <table>
@@ -268,10 +270,10 @@ function ProductsMainPage() {
                   ))}
                 </td>
                 <td className="border-2 p-1">
-                  <button className="underline cursor-pointer" onClick={() => router.push("/admin/catalogo/productos/editar/" + p.id)}>Editar</button>
+                  <button disabled={loading || !permissions.includes("Products.Update")} className="disabled:cursor-not-allowed underline cursor-pointer" onClick={() => router.push("/admin/catalogo/productos/editar/" + p.id)}>Editar</button>
                 </td>
                 <td className="border-2 p-1">
-                  <button onClick={() => { setSelectedProduct(p); setIsUpdateProductStatusOpen(true) }} className="underline cursor-pointer">
+                  <button disabled={loading || !permissions.includes("Products.Activate")} onClick={() => { setSelectedProduct(p); setIsUpdateProductStatusOpen(true) }} className="disabled:cursor-not-allowed underline cursor-pointer">
                     {p.active ? "Activo" : "No activo"}
                   </button>
                 </td>

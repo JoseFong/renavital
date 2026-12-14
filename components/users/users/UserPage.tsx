@@ -2,13 +2,13 @@
 import UndoCreate from "@/components/public/UndoCreate"
 import UserNavBar from "@/components/users/UserNavBar"
 import UpdateUserStatus from "@/components/users/users/UpdateUserStatus"
-import { UserInfo } from "@/lib/types"
+import { AuthenticatedUser, UserInfo } from "@/lib/types"
 import axios from "axios"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useReducer, useRef, useState } from "react"
 import toast from "react-hot-toast"
 
-function UserPage() {
+function UserPage({session}:{session:AuthenticatedUser}) {
   const router = useRouter()
 
   const loaded = useRef(false)
@@ -26,12 +26,14 @@ function UserPage() {
 
   const [isConfirmationOpen, setIsConfirmationOpen] = useState(false)
 
+  const publicUrl = process.env.NEXT_PUBLIC_APP_URL!
+
   function sendMessage(u: UserInfo) {
     const message = `¡Hola! 
 
 Te compartimos tu link de activación para acceder a RenaVital:
 
-Link de activación: http://localhost:3000/account/activate/${u.code}
+Link de activación: ${publicUrl}/account/activate/${u.code}
 
 Por favor, ingresa a este link para completar la activación de tu cuenta.
 
@@ -49,7 +51,7 @@ Este link puede ser utilizado para reestablecer su contraseña en caso de olvida
   function sendResetMessage(u: UserInfo) {
     const message = `Hola,
     
-    Tu link para reactivar tu contraseña es https://localhost:3000/account/activate/${u.code}
+    Tu link para reactivar tu contraseña es ${publicUrl}/account/activate/${u.code}
 
 
     `
@@ -121,12 +123,14 @@ Este link puede ser utilizado para reestablecer su contraseña en caso de olvida
     }
   }
 
+  const permissions = session.role.permissions
+
   return (
     <>
       <UserNavBar selected="usuarios" />
       <div className="flex flex-col gap-1 p-5 mt-15">
         <h1 className="font-bold text-lg">Usuarios</h1>
-        <button onClick={() => router.push("/admin/usuarios/usuarios/nuevo")} className="underline cursor-pointer">Registrar nuevo usuario</button>
+        <button disabled={loading || !permissions.includes("Users.Create")} onClick={() => router.push("/admin/usuarios/usuarios/nuevo")} className="underline cursor-pointer disabled:cursor-not-allowed">Registrar nuevo usuario</button>
         <table>
           <thead>
             <tr>
@@ -155,7 +159,7 @@ Este link puede ser utilizado para reestablecer su contraseña en caso de olvida
                       <p>Esperando activación del usuario</p>
                     </div>
                     :
-                    <button onClick={() => { setSelectedUser(u); setIsStatusOpen(true) }} disabled={u.userRoleId === 4} className="underline cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+                    <button disabled={loading || !permissions.includes("Users.Activate")} onClick={() => { setSelectedUser(u); setIsStatusOpen(true) }} className="underline cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
                       {u.active ? "Activo" : "Inactivo"}
                     </button>
                   }
@@ -163,18 +167,18 @@ Este link puede ser utilizado para reestablecer su contraseña en caso de olvida
 
                 <td className="border p-1">
                   {isPasswordResetCodeValid(u) ? 
-                    <button onClick={()=>sendMessage(u)} className="underline cursor-pointer">Enviar enlace de reestablecimiento.</button> :
+                    <button onClick={()=>sendMessage(u)} className="underline cursor-pointer disabled:cursor-not-allowed">Enviar enlace de reestablecimiento.</button> :
                     <>
                       <p className="text-red-500 font-bold">Vencido.</p>
-                      <button disabled={loading} onClick={()=>fetchResetPasswordLink(u)} className="underline cursor-pointer disabled:cursor-not-allowed">Generar nuevo enlace de reestablecimiento.</button>
+                      <button disabled={loading || !permissions.includes("Users.Update")} onClick={()=>fetchResetPasswordLink(u)} className="underline cursor-pointer disabled:cursor-not-allowed">Generar nuevo enlace de reestablecimiento.</button>
                     </>
                   }
                 </td>
 
                 <td className="border p-1">
-                  <button onClick={() => router.push("/admin/usuarios/usuarios/" + u.id)} className="underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">Ver</button>
+                  <button disabled={loading || !permissions.includes("Users.Read")} onClick={() => router.push("/admin/usuarios/usuarios/" + u.id)} className="underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">Ver</button>
                   {" · "}
-                  <button onClick={() => router.push("/admin/usuarios/usuarios/" + u.id + "/editar")} className="underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">Editar</button>
+                  <button disabled={loading || !permissions.includes("Users.Update")} onClick={() => router.push("/admin/usuarios/usuarios/" + u.id + "/editar")} className="underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">Editar</button>
                 </td>
               </tr>
             ))}

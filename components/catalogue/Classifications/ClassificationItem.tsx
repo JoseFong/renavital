@@ -8,6 +8,7 @@ import { useState } from "react"
 import UpdateClassification from "./UpdateClassification"
 import DeleteClassification from "./DeleteClassification"
 import { useRouter } from "next/navigation"
+import { AuthenticatedUser } from "@/lib/types"
 
 function ClassificationItem({
     classifications,
@@ -15,14 +16,16 @@ function ClassificationItem({
     level,
     showing,
     setShowing,
-    reload
+    reload,
+    session
 }: { 
     classifications: ProductClassification[],
     parentId:number|null,
     level:number,
     showing:number[],
     setShowing:any,
-    reload:()=>void
+    reload:()=>void,
+    session:AuthenticatedUser
 }) {
     const paddingLeft = level*20
     const nextLevel = level+1
@@ -48,6 +51,8 @@ function ClassificationItem({
         router.push("/admin/catalogo/clasificaciones/"+id+"/productos")
     }
 
+    const permissions = session.role.permissions
+
     return (
         <div className="flex flex-col">
             {classifications.filter((c)=>c.parentId===parentId).map((c)=>(
@@ -57,14 +62,14 @@ function ClassificationItem({
                         <div className="grow cursor-pointer" onClick={()=>toggleShow(c.id)}>
                             {c.name}
                         </div>
-                        <button onClick={()=>goToPage(c.id)} className="underline cursor-pointer border rounded-sm p-1">Gestionar productos</button>
-                        <button onClick={()=>{setSelectedClassification(c); setIsCreateOpen(true)}} className="underline cursor-pointer border rounded-sm p-1">Agregar subcategoría</button>
-                        <button onClick={()=>{setSelectedClassification(c); setIsUpdateOpen(true)}} className="underline cursor-pointer border rounded-sm p-1">Editar</button>
-                        <button onClick={()=>{setSelectedClassification(c); setIsDeleteOpen(true)}} className="underline cursor-pointer border rounded-sm p-1">Eliminar</button>
+                        <button disabled={!permissions.includes("Classifications.ManageProducts")} onClick={()=>goToPage(c.id)} className="disabled:cursor-not-allowed underline cursor-pointer border rounded-sm p-1">Gestionar productos</button>
+                        <button disabled={!permissions.includes("Classifications.Create")} onClick={()=>{setSelectedClassification(c); setIsCreateOpen(true)}} className="disabled:cursor-not-allowed underline cursor-pointer border rounded-sm p-1">Agregar subcategoría</button>
+                        <button disabled={!permissions.includes("Classifications.Update")} onClick={()=>{setSelectedClassification(c); setIsUpdateOpen(true)}} className="disabled:cursor-not-allowed underline cursor-pointer border rounded-sm p-1">Editar</button>
+                        <button disabled={!permissions.includes("Classifications.Delete")} onClick={()=>{setSelectedClassification(c); setIsDeleteOpen(true)}} className="disabled:cursor-not-allowed underline cursor-pointer border rounded-sm p-1">Eliminar</button>
                     </div>
                     {(classifications.filter((cs)=>cs.parentId===c.id).length>0) && 
                         <div className={`${showing.includes(c.id)? "max-h-250" : "max-h-0"} overflow-hidden transition-all duration-500`}>
-                            <ClassificationItem classifications={classifications} parentId={c.id} level={nextLevel} showing={showing} setShowing={setShowing} reload={reload}/>
+                            <ClassificationItem classifications={classifications} parentId={c.id} level={nextLevel} showing={showing} setShowing={setShowing} reload={reload} session={session}/>
                         </div>
                     } 
                 </Fragment>

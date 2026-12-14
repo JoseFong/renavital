@@ -4,10 +4,10 @@ import { redirect } from "next/navigation"
 
 async function page() {
   const session = await getUserSession(["Users.Read"])
-  if(!session) redirect("/login?next=/admin/usuarios/usuarios")
+  if(!session) redirect("/login")
 
   return (
-    <UserPage />
+    <UserPage session={session}/>
   )
 }
 

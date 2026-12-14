@@ -7,7 +7,7 @@ async function page() {
     if(!session) redirect("/login?next=/admin/usuarios/roles")
 
     return (
-        <UserRolePage />
+        <UserRolePage session={session}/>
     )
 }
 

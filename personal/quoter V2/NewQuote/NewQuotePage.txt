@@ -1,7 +1,7 @@
 "use client"
 
 import { AuthenticatedUser, ConfigurationCompleteInfo, ConfigurationInfo, DoctorInfo, MedicalProcedureInfo } from "@/lib/types"
-import QuoteNavBar from "../QuoteNavBar"
+import QuoteNavBar from "../../../components/quotes/QuoteNavBar"
 import { useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
 import axios from "axios"

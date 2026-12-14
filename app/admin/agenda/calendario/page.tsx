@@ -25,6 +25,8 @@ type EventPosition = {
 }
 
 function page() {
+  
+
   const loaded = useRef(false)
 
   const router = useRouter()
@@ -36,6 +38,8 @@ function page() {
   const [lowerLimit, setLowerLimit] = useState<Date>()
   const [upperLimit, setUpperLimit] = useState<Date>()
   const [rooms, setRooms] = useState<Room[]>([])
+
+  return null
 
   const [events, setEvents] = useState<EventInfo[]>([])
 
@@ -125,19 +129,19 @@ function page() {
   }, [lowerLimit, upperLimit])
 
   let todaysEvents = [...events]
-  if (date)
+  /*if (date)
     todaysEvents = todaysEvents.filter((e) => {
       if (e.startAt.slice(0, 10) === formatDateTimeToYYYYMMDD(date)) {
         return e
       }
-    })
+    })*/
 
   let eventPositions: EventPosition[] = []
-  todaysEvents.forEach((e) => {
+  /*todaysEvents.forEach((e) => {
     const length = getEventLength(e)
     const start = getEventStart(e)
     eventPositions.push({ event: e, start, length })
-  })
+  })*/
 
   function getEventLength(e: EventInfo) {
     const startTime = (new Date(e.startAt)).getTime()

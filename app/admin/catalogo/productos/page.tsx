@@ -5,8 +5,9 @@ import { redirect } from "next/navigation"
 async function page() {
   const session = await getUserSession(["Products.Read"])
   if(!session) redirect("/login")
+
   return (
-    <ProductsMainPage />
+    <ProductsMainPage session={session}/>
   )
 }
 

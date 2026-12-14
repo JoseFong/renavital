@@ -1,13 +1,13 @@
 "use client"
 import DeleteUserRole from "@/components/users/roles/DeleteUserRole"
 import UserNavBar from "@/components/users/UserNavBar"
-import { UserRoleInfo } from "@/lib/types"
+import { AuthenticatedUser, UserRoleInfo } from "@/lib/types"
 import axios from "axios"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
 
-function UserRolePage() {
+function UserRolePage({session}:{session:AuthenticatedUser}) {
     const loaded = useRef(false)
 
     const router = useRouter()
@@ -32,14 +32,14 @@ function UserRolePage() {
         loaded.current = true
     }, [])
 
-
+    const permissions = session.role.permissions
 
     return (
         <>
             <UserNavBar selected="roles" />
             <div className="flex flex-col gap-1 p-5 mt-15">
                 <h1 className="font-bold text-lg">Roles de usuario</h1>
-                <button onClick={() => router.push("/admin/usuarios/roles/nuevo")} className="underline cursor-pointer">Registrar rol de usuario</button>
+                <button disabled={!permissions.includes("UserRoles.Create")} onClick={() => router.push("/admin/usuarios/roles/nuevo")} className="disabled:cursor-not-allowed underline cursor-pointer">Registrar rol de usuario</button>
                 <table>
                     <thead>
                         <tr>
@@ -53,12 +53,12 @@ function UserRolePage() {
                             <tr key={ur.id}>
                                 <td className="border p-1">{ur.name}</td>
                                 <td className="border p-1">
-                                    <button onClick={() => router.push("/admin/usuarios/roles/" + ur.id + "/usuarios")} className="underline cursor-pointer">Gestionar usuarios ({ur.users.length})</button>
+                                    <button disabled={!permissions.includes("UserRoles.ManageUsers")} onClick={() => router.push("/admin/usuarios/roles/" + ur.id + "/usuarios")} className="underline cursor-pointer disabled:cursor-not-allowed">Gestionar usuarios ({ur.users.length})</button>
                                 </td>
                                 <td className="border p-1">
-                                    <button onClick={()=>router.push("/admin/usuarios/roles/"+ur.id+"/editar")} className="underline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50">Editar</button>
+                                    <button disabled={!permissions.includes("UserRoles.Update")} onClick={()=>router.push("/admin/usuarios/roles/"+ur.id+"/editar")} className="underline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50">Editar</button>
                                     {" · "}
-                                    <button onClick={()=>{setSelectedRole(ur); setIsDeleteOpen(true)}} className="underline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50">Eliminar</button>
+                                    <button disabled={!permissions.includes("UserRoles.Delete")} onClick={()=>{setSelectedRole(ur); setIsDeleteOpen(true)}} className="underline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50">Eliminar</button>
                                 </td>
                             </tr>
                         ))}

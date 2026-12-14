@@ -53,6 +53,8 @@ function page() {
         endAP: string
     }>(initEvent)
 
+    return null
+
     const [selectedDoctors, setSelectedDoctors] = useState<number[]>([])
     const [selectedPatients, setSelectedPatients] = useState<number[]>([])
 
