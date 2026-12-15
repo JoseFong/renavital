@@ -255,7 +255,6 @@ export async function getMedicalProceduresFromManySpecialties(specialtyIds: numb
                 where: {
                     configuration: {
                         is: {
-                            active: true,
                             procedure: {
                                 is: { active: true }
                             },

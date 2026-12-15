@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(req:NextRequest,{params}:{params:Promise<{id:string}>}){
     try{
-        const userSession = await getUserSession()
+        const userSession = await getUserSession(["Quotes.Create"])
         if(!userSession || !userSession.role.permissions.includes("Quote.Create")) throw new Error("No está autorizado")
 
         const {id} = await params

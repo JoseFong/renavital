@@ -2,13 +2,13 @@
 import { AuthenticatedUser, ConfigurationInfo } from "@/lib/types"
 import axios from "axios"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useRef, useState } from "react"
+import { Suspense, useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
 import NavBarConfig from "@/components/configurationsCot/NavBarConfig"
 import { normalizeText } from "@/lib/normalizeText"
 import UndoCreate from "@/components/public/UndoCreate"
 
-function ConfigurationsDashboard({session}:{session:AuthenticatedUser}) {
+function ConfigurationsDashboardContent({session}:{session:AuthenticatedUser}) {
   const router = useRouter()
 
   const permissions = session.role.permissions
@@ -127,6 +127,14 @@ function ConfigurationsDashboard({session}:{session:AuthenticatedUser}) {
       </div>
       <UndoCreate title={"Configuración creada exitosamente."} action={fetchDeleteConfiguration} open={isConfirmationOpen} setOpen={setIsConfirmationOpen}/>
     </div>
+  )
+}
+
+function ConfigurationsDashboard({session}:{session:AuthenticatedUser}){
+  return (
+    <Suspense fallback={<div>Cargando...</div>}>
+      <ConfigurationsDashboardContent session={session}/>
+    </Suspense>
   )
 }
 

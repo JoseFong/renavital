@@ -48,6 +48,7 @@ function UndoCreate({
                 bg-white shadow-[0_0_15px_rgba(0,0,0,0.15)]
                 rounded-xl overflow-hidden
                 cursor-pointer
+                z-999
             `}
             onClick={() => setOpen(false)}
         >

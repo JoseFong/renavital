@@ -221,14 +221,6 @@ export async function getInactiveProducts(){
     })
 }
 
-export async function unassignAllProductTypes(){
-    await prisma.product.updateMany({
-        data: {
-            productTypeId: null
-        }
-    })
-}
-
 export async function tempUpdateManyProducts(categoryId:number){
     const productCategories = await prisma.productCategory.findMany({
         where: {

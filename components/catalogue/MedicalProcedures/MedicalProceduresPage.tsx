@@ -7,10 +7,10 @@ import { normalizeText } from "@/lib/normalizeText"
 import { AuthenticatedUser, MedicalProcedureInfo } from "@/lib/types"
 import axios from "axios"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useRef, useState } from "react"
+import { Suspense, useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
 
-function MedicalProceduresPage({session}:{session:AuthenticatedUser}) {
+function MedicalProceduresPageContent({session}:{session:AuthenticatedUser}) {
   const router = useRouter()
 
   const permissions = session.role.permissions
@@ -130,6 +130,14 @@ function MedicalProceduresPage({session}:{session:AuthenticatedUser}) {
         </>
       }
     </>
+  )
+}
+
+function MedicalProceduresPage({session}:{session:AuthenticatedUser}){
+  return (
+    <Suspense fallback={<div>Cargando...</div>}>
+      <MedicalProceduresPageContent session={session}/>
+    </Suspense>
   )
 }
 

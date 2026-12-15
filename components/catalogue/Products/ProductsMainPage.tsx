@@ -7,17 +7,17 @@ import { AuthenticatedUser, ProductCategoryInfo, ProductInfo } from "@/lib/types
 import axios from "axios"
 import { ChevronDown, ChevronUp } from "lucide-react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useRef, useState } from "react"
+import { Suspense, useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
 
-function ProductsMainPage({session}:{session:AuthenticatedUser}) {
+function ProductsMainPageContent({ session }: { session: AuthenticatedUser }) {
   const hasFetched = useRef(false)
 
   const permissions = session.role.permissions
 
   const router = useRouter()
 
-  const [loading,setLoading] = useState(false)
+  const [loading, setLoading] = useState(false)
 
   const searchParams = useSearchParams()
   const success = searchParams.get("success")
@@ -184,8 +184,8 @@ function ProductsMainPage({session}:{session:AuthenticatedUser}) {
       setLoading(true)
       toast.loading("Eliminando...")
 
-      await axios.delete("/api/products/"+created)
-      
+      await axios.delete("/api/products/" + created)
+
       toast.dismissAll()
       toast.success("Producto eliminado exitosamente...")
       fetchProducts()
@@ -199,7 +199,7 @@ function ProductsMainPage({session}:{session:AuthenticatedUser}) {
 
   return (
     <div>
-      <NavBarCatalogue selected="productos" session={session}/>
+      <NavBarCatalogue selected="productos" session={session} />
       <div className="p-5 flex flex-col gap-1 mt-15">
         <h1 className="font-bold">Productos</h1>
         <button disabled={loading || !permissions.includes("Products.Create")} onClick={goToNew} className="disabled:cursor-not-allowed underline cursor-pointer">Registrar nuevo</button>
@@ -289,6 +289,14 @@ function ProductsMainPage({session}:{session:AuthenticatedUser}) {
         </>
       }
     </div>
+  )
+}
+
+function ProductsMainPage({ session }: { session: AuthenticatedUser }) {
+  return (
+    <Suspense fallback={<div>Cargando...</div>}>
+      <ProductsMainPageContent session={session} />
+    </Suspense>
   )
 }
 

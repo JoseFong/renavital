@@ -2,10 +2,10 @@
 
 import axios from "axios"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useState } from "react"
+import { Suspense, useState } from "react"
 import toast from "react-hot-toast"
 
-function page() {
+function PageContent() {
     const params = useSearchParams()
     const nextPage = params.get("next")
 
@@ -63,6 +63,14 @@ function page() {
 
             <button disabled={loading} onClick={fetchLogin} className="underline cursor-pointer disabled:cursor-not-allowed">Iniciar sesión</button>
         </div>
+    )
+}
+
+function page() {
+    return (
+        <Suspense fallback={<div>Cargando...</div>}>
+            <PageContent />
+        </Suspense>
     )
 }
 

@@ -7,10 +7,10 @@ import { normalizeText } from "@/lib/normalizeText"
 import { AuthenticatedUser } from "@/lib/types"
 import axios from "axios"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useRef, useState } from "react"
+import { Suspense, useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
 
-function DoctorsPage({ session }: { session: AuthenticatedUser }) {
+function DoctorsPageContent({ session }: { session: AuthenticatedUser }) {
     const loaded = useRef(false)
 
     const permissions = session.role.permissions
@@ -165,6 +165,14 @@ function DoctorsPage({ session }: { session: AuthenticatedUser }) {
                 <ToggleDoctorStatus open={isToggleStatusOpen} setOpen={setIsToggleStatusOpen} doctor={selectedDoctor} reload={fetchDoctors} />
             </>}
         </>
+    )
+}
+
+function DoctorsPage({session}:{session:AuthenticatedUser}){
+    return (
+        <Suspense fallback={<div>Cargando...</div>}>
+            <DoctorsPageContent session={session}/>
+        </Suspense>
     )
 }
 

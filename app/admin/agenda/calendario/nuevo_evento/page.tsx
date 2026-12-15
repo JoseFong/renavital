@@ -2,9 +2,10 @@
 import { Doctor, Patient, Room } from "@/app/generated/prisma/client"
 import ScheduleNavBar from "@/components/schedule/ScheduleNavBar"
 import { normalizeText } from "@/lib/normalizeText"
+import { AuthenticatedUser } from "@/lib/types"
 import axios from "axios"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useRef, useState } from "react"
+import { Suspense, useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
 
 const hours = [
@@ -15,7 +16,8 @@ const minutes = [
     0, 10, 20, 30, 40, 50
 ]
 
-function page() {
+
+function PageContent() {
     const loaded = useRef(false)
 
     const router = useRouter()
@@ -378,6 +380,14 @@ function page() {
                 <button disabled={loading} onClick={fetchCreate} className="underline cursor-pointer disabled:cursor-not-allowed">Aceptar</button>
             </div>
         </>
+    )
+}
+
+function page({session}:{session:AuthenticatedUser}){
+    return (
+        <Suspense fallback={<div>Cargando...</div>}>
+            <PageContent/>
+        </Suspense>
     )
 }
 

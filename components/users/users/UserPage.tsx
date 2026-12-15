@@ -5,10 +5,10 @@ import UpdateUserStatus from "@/components/users/users/UpdateUserStatus"
 import { AuthenticatedUser, UserInfo } from "@/lib/types"
 import axios from "axios"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useReducer, useRef, useState } from "react"
+import { Suspense, useEffect, useReducer, useRef, useState } from "react"
 import toast from "react-hot-toast"
 
-function UserPage({session}:{session:AuthenticatedUser}) {
+function UserPageContent({session}:{session:AuthenticatedUser}) {
   const router = useRouter()
 
   const loaded = useRef(false)
@@ -193,6 +193,14 @@ Este link puede ser utilizado para reestablecer su contraseña en caso de olvida
         </>
       }
     </>
+  )
+}
+
+function UserPage({session}:{session:AuthenticatedUser}){
+  return (
+    <Suspense fallback={<div>Cargando...</div>}>
+      <UserPageContent session={session}/>
+    </Suspense>
   )
 }
 
