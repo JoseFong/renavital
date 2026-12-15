@@ -17,6 +17,8 @@ export async function createUserRole(data: any) {
     })
     if (exists) throw new Error("Ya existe un rol de usuario con ese nombre.")
 
+    data.permissions.push("General")
+
     await prisma.userRole.create({
         data: {
             name: data.name,
@@ -40,6 +42,8 @@ export async function updateUserRole(id: number, data: any) {
         }
     })
     if (exists && exists.id!==id) throw new Error("Ya existe un rol de usuario con ese nombre.")
+
+    data.permissions.push("General")
 
     await prisma.userRole.update({
         where: {

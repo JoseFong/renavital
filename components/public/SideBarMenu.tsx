@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation"
 import toast from "react-hot-toast"
 import axios from "axios"
 import { createPortal } from "react-dom"
-import { BadgePercent, Box, Calendar, ChevronRight, Cog, Home, LucideIcon, PersonStandingIcon, Receipt, ShowerHead, User, UserMinus } from "lucide-react"
+import { BadgePercent, Box, Calendar, ChevronRight, CircleQuestionMark, Cog, Home, LucideIcon, PersonStandingIcon, Receipt, ShowerHead, User, UserMinus } from "lucide-react"
 import { AuthenticatedUser } from "@/lib/types"
 
 type MenuChild = {
@@ -321,10 +321,16 @@ function SideBarMenu({
                         )
                     })}
                 </div>
-                <button disabled={loading} onClick={fetchLogout} className="text-start cursor-pointer hover:text-blue-600 flex flex-row gap-2 items-center">
-                    <UserMinus />
-                    Cerrar Sesión
-                </button>
+                <div className="flex flex-col gap-3">
+                    <button disabled={loading} onClick={()=>router.push("/ayuda")} className="text-start cursor-pointer hover:text-blue-600 flex flex-row gap-2 items-center">
+                        <CircleQuestionMark />
+                        Ayuda
+                    </button>
+                    <button disabled={loading} onClick={fetchLogout} className="text-start cursor-pointer hover:text-blue-600 flex flex-row gap-2 items-center">
+                        <UserMinus />
+                        Cerrar Sesión
+                    </button>
+                </div>
             </div>
         </div>,
         document.body

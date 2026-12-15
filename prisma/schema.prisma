@@ -401,6 +401,7 @@ model User {
   userRole  UserRole?  @relation(fields: [userRoleId], references: [id])
   sessions  Session[]
   auditLogs AuditLog[]
+  tickets   Ticket[]
 }
 
 model UserRole {
@@ -539,4 +540,23 @@ model AuditLog {
   date     String
 
   user User? @relation(fields: [userId], references: [id])
+}
+
+////////////////////////////
+/////TICKET DE AYUDA////////
+////////////////////////////
+
+model Ticket {
+  id    Int    @id @default(autoincrement())
+  folio String @unique
+
+  userId   Int
+  username String
+
+  title   String
+  content String
+
+  createdAt String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
